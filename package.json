@@ -1,0 +1,30 @@
+{
+  "name": "liveplay-studio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/backend",
+    "packages/shared-protocol"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @liveplay/backend",
+    "build": "npm run build -w @liveplay/shared-protocol && npm run build -w @liveplay/backend",
+    "start": "npm run start -w @liveplay/backend",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "typecheck": "npm run build -w @liveplay/shared-protocol && npm run typecheck -w @liveplay/backend",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "db:migrate": "npm run db:migrate -w @liveplay/backend"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.1",
+    "eslint": "^9.39.1",
+    "eslint-config-prettier": "^10.1.8",
+    "prettier": "^3.7.4",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.48.1",
+    "vitest": "^4.0.14"
+  }
+}

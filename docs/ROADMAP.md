@@ -1,0 +1,14 @@
+# Roadmap
+
+- **Phase 1 — Backend Foundation (current):** validated config, HTTP/realtime foundation, SQLite migrations, auth, shared protocol, docs, and tests.
+- **Phase 2 — Event Engine:** event normalization, bounded queue, deduplication, event persistence, and gift streak handling.
+- **Phase 3 — Trigger Engine:** gift-to-action mapping, conditional rules, cooldowns, priorities, and dispatch.
+- **Phase 4 — Game Management:** game registry, sessions, players, and capabilities.
+- **Phase 5 — Command Bus and Game SDK:** routing, acknowledgments, retries, reconnects, and integration SDK.
+- **Phase 6 — Event Simulator:** simulated gifts/likes/comments/follows/shares, replay, and load testing.
+- **Phase 7 — TikTok LIVE Integration:** connector adapter, lifecycle/reconnect/error handling, normalization, compliance, and connector limitations.
+- **Phase 8 — Production Deployment:** systemd, secure remote connectivity, Nginx only with approval, backup/recovery, audit, and tuning.
+- **Phase 9 — Frontend and Control Dashboard.**
+- **Phase 10 — Interactive Game Development.**
+
+No phase after Phase 1 is authorized by this roadmap. Wait for owner approval before implementing Phase 2.
