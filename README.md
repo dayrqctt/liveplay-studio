@@ -1,6 +1,6 @@
 # LivePlay Studio
 
-Personal-use modular monolith for turning future live interaction events into game actions. This repository implements **Phases 1–9**: a backend foundation, Event/Trigger engines, Game Management, durable command delivery, an authenticated game gateway, and a reusable TypeScript Game SDK, and an optional TikTok LIVE source adapter.
+LivePlay Studio turns live interaction events into game actions. **Phases 1–10** include the event and trigger engines, game sessions, durable command delivery, a TypeScript Game SDK, an opt-in TikTok LIVE connector, deployment preparation, the operator dashboard and Signal Catch.
 
 ## Quick start
 
@@ -45,3 +45,7 @@ Phase 7 adds an opt-in, read-only connector for authorized public LIVE streams. 
 ## Operator dashboard
 
 Open `/studio` on the loopback backend. Unlock with the configured owner API token to inspect backend readiness, event history, and game sessions, toggle existing rules, run a synthetic scenario, or manage an authorized TikTok connection. The dashboard keeps the token in tab memory and clears it on lock or reload.
+
+## Signal Catch
+
+Open `/studio/signal-catch` for a 45-second solo game or connect an owner-created audience session. See [Signal Catch](docs/SIGNAL_CATCH.md) for the simulator walkthrough and scoped credential setup.

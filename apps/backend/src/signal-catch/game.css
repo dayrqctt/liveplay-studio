@@ -1,0 +1,96 @@
+.game {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(13rem, 1fr);
+  gap: clamp(1rem, 4vw, 3rem);
+}
+.board > p,
+.audience > p {
+  margin: 0.55rem 0 1rem;
+}
+.board .metric-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0 0 0.8rem;
+}
+.board .metric-grid div {
+  padding: 0.5rem 0.65rem;
+}
+.track {
+  position: relative;
+  height: clamp(12rem, 33vh, 24rem);
+  background: var(--surface);
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+.track::before,
+.track::after {
+  content: '';
+  border-left: 1px solid var(--line);
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 33.333%;
+}
+.track::after {
+  left: 66.666%;
+}
+.zone {
+  position: absolute;
+  top: 52.2%;
+  bottom: 0;
+  inset-inline: 0;
+  background: #253225;
+  border-top: 2px dashed #8da671;
+}
+#signal {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  aspect-ratio: 1;
+  background: #f4f6ed;
+  color: var(--backdrop);
+  border-radius: 0.25rem;
+  font-weight: 800;
+  transform: translate(-50%, -50%);
+}
+#signal[data-window='true'] {
+  background: var(--accent);
+}
+#signal.bonus {
+  border: 0.15rem solid #657e38;
+  border-radius: 50%;
+}
+.lane-buttons {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.3rem;
+  margin-top: 0.3rem;
+}
+.lane-buttons button {
+  cursor: pointer;
+}
+.lane-buttons button:disabled {
+  cursor: default;
+}
+#catch-cue,
+#game-state {
+  min-height: 1.5rem;
+}
+.audience {
+  align-self: start;
+  border-top: 2px solid var(--accent);
+  background: var(--surface);
+  padding: 1rem;
+}
+.audience label {
+  display: block;
+  margin-bottom: 0.75rem;
+}
+.audience input {
+  margin-top: 0.25rem;
+}
+@media (max-width: 46rem) {
+  .game {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

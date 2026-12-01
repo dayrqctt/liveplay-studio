@@ -9,8 +9,8 @@
     "packages/game-sdk"
   ],
   "scripts": {
-    "dev": "npm run build -w @liveplay/shared-protocol && node --watch --env-file-if-exists=.env --import tsx apps/backend/src/server.ts",
-    "build": "npm run build -w @liveplay/shared-protocol && npm run build -w @liveplay/game-sdk && npm run build -w @liveplay/backend",
+    "dev": "npm run build -w @liveplay/shared-protocol && npm run build -w @liveplay/game-sdk && npm run build:game && node --watch --env-file-if-exists=.env --import tsx apps/backend/src/server.ts",
+    "build": "npm run build -w @liveplay/shared-protocol && npm run build -w @liveplay/game-sdk && npm run build -w @liveplay/backend && npm run build:game",
     "start": "node --env-file-if-exists=.env apps/backend/dist/server.js",
     "lint": "eslint .",
     "format": "prettier --write .",
@@ -18,10 +18,12 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "db:migrate": "node --env-file-if-exists=.env --import tsx apps/backend/src/database/migrate-cli.ts",
-    "pretest": "npm run build -w @liveplay/shared-protocol && npm run build -w @liveplay/game-sdk"
+    "pretest": "npm run build -w @liveplay/shared-protocol && npm run build -w @liveplay/game-sdk",
+    "build:game": "esbuild apps/backend/src/signal-catch/browser.ts --bundle --platform=browser --format=esm --outfile=apps/backend/dist/signal-catch/browser.bundle.js"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.1",
+    "esbuild": "0.28.2",
     "eslint": "^9.39.1",
     "eslint-config-prettier": "^10.1.8",
     "prettier": "^3.7.4",

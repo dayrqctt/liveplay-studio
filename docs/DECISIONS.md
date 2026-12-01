@@ -31,3 +31,4 @@
 | Explicit connection recovery | Retry budgets apply per manual session. A restart marks interrupted rows stopped and leaves new outbound connections to the owner. |
 | Deployment preparation stays in the repository | Reviewable systemd and recovery artifacts come before host activation. SQLite online backup captures committed WAL contents and publishes a verified snapshot to a fresh path. |
 | Same-origin owner dashboard | Reuse the existing loopback listener and bearer-authenticated REST APIs. Keep owner tokens in tab memory and clear dashboard data on lock. |
+| Signal Catch is a regular game client | Keep timed play and scoring in the browser. Route audience commands through the same scoped SDK, capability declarations and outbox as other games. Keep demo triggers on their own stream. |

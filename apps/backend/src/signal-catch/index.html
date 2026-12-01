@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Signal Catch · LivePlay Studio</title>
+    <link rel="stylesheet" href="/studio/studio.css" />
+    <link rel="stylesheet" href="/studio/signal-catch/game.css" />
+    <script src="/studio/signal-catch/game.js" type="module"></script>
+  </head>
+  <body>
+    <header class="masthead">
+      <a class="wordmark" href="/studio"><span aria-hidden="true"></span>LivePlay Studio</a>
+    </header>
+    <main class="game">
+      <section class="board" aria-labelledby="game-title">
+        <h1 id="game-title">Signal Catch</h1>
+        <p>
+          Catch falling signals in the green band. Press ←, ↓, or → while a lane button is focused,
+          or tap the matching lane.
+        </p>
+        <dl class="metric-grid">
+          <div>
+            <dt>Score</dt>
+            <dd id="score">0</dd>
+          </div>
+          <div>
+            <dt>Time left (s)</dt>
+            <dd id="clock">45</dd>
+          </div>
+          <div>
+            <dt>Missed</dt>
+            <dd id="misses">0</dd>
+          </div>
+        </dl>
+        <div class="track" aria-hidden="true">
+          <div class="zone"></div>
+          <span id="signal" hidden>+1</span>
+        </div>
+        <div class="lane-buttons" role="group" aria-label="Catch a signal">
+          <button type="button" data-lane="left" disabled>Left</button>
+          <button type="button" data-lane="center" disabled>Center</button>
+          <button type="button" data-lane="right" disabled>Right</button>
+        </div>
+        <p id="catch-cue" role="status"></p>
+        <p id="game-state" role="status">Ready to play.</p>
+        <button id="start-round" type="button" class="primary">Start round</button>
+        <button id="play-solo" type="button" hidden>Focus lane controls</button>
+      </section>
+      <aside class="audience" aria-labelledby="audience-title">
+        <h2 id="audience-title">Audience session</h2>
+        <p>Connect a Signal Catch session to receive audience points and bonus signals.</p>
+        <p id="connection-state" role="status">Solo play.</p>
+        <form id="game-connection">
+          <label
+            >Session ID<input id="session-id" required autocomplete="off" spellcheck="false"
+          /></label>
+          <label
+            >Scoped game credential<input
+              id="credential"
+              type="password"
+              required
+              autocomplete="off"
+              spellcheck="false"
+          /></label>
+          <button>Connect audience</button>
+        </form>
+        <button id="disconnect" type="button" hidden>Disconnect audience</button>
+      </aside>
+    </main>
+  </body>
+</html>

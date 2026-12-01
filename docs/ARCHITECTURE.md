@@ -33,3 +33,7 @@ Migration `0007_tiktok_connections` adds configuration and safe lifecycle metada
 ## Operator dashboard
 
 Fastify serves a fixed set of same-origin assets at `/studio`. The shell uses existing HTTPS-compatible REST contracts and page-memory bearer authentication, with no new API, database schema, listener or browser storage. The browser renders untrusted values as text. The dashboard serves from the checked-out application distribution, which includes the static HTML and CSS sources alongside the compiled backend.
+
+## Signal Catch
+
+The game is a same-origin browser client with a deterministic round model. It uses the shared Game SDK and the existing scoped `/game` connection, so audience events follow the normal ingestion, trigger, outbox and command acknowledgement flow. The browser bundle is built from the same SDK as other clients. The game is independent of the backend event engine and stores its round state in tab memory.

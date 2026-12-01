@@ -222,3 +222,10 @@ nav {
     flex: 1 1 100%;
   }
 }
+
+.game-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding-inline: 0.4rem;
+}

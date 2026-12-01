@@ -14,6 +14,8 @@
 
 - Phase 9 — Frontend and Control Dashboard: complete.
 
+- Phase 10 — Interactive Game Development: complete (Signal Catch).
+
 ## Current implementation
 
 The loopback-only backend accepts authenticated normalized events. SQLite persists admission, event ordering, gift streaks, trigger rules, processing consumption, thresholds/cooldowns, action outbox state, game metadata/sessions/players, hashed scoped credentials, command delivery metadata, and simulation run metadata. Targeted actions move from the existing outbox through a private authenticated game Socket.IO namespace to the reusable TypeScript SDK; untargeted legacy rules retain the mock adapter.
@@ -24,6 +26,8 @@ Phase 7 adds an opt-in TikTok LIVE source with a replaceable adapter, authentica
 
 Phase 9 serves the private operator workflow at `/studio` on the existing loopback listener. It covers readiness, event history, rule toggles, session start/stop, scenario preview/submission and TikTok connection management through the existing owner API.
 
+Phase 10 adds Signal Catch at `/studio/signal-catch`, a solo-capable timed browser game with scoped audience commands for score and bonus drops. The demo setup registers an isolated simulator stream and uses the existing Game SDK and command gateway.
+
 ## Stack and verification
 
 Node.js 26, TypeScript, Fastify, Socket.IO, SQLite (`node:sqlite`), Drizzle sqlite-proxy, Zod, Pino, Vitest, npm workspaces. Phase 6 verification passed: `npm run typecheck`, `npm run lint`, `npm run build`, and `npm test` (50 passed, 0 failed). Tests cover deterministic generation, preview without persistence, scenario submission, paced load with intentional duplicates, replay with and without the deduplication horizon, cancellation, bounds, auth, disabled configuration and shutdown recovery.
@@ -33,6 +37,8 @@ Phase 7 passed typecheck, lint, build and all 65 tests across seven files. The f
 Phase 8 verified the unit template with `systemd-analyze verify` (the host reported warnings for unrelated installed units), plus a disk-backed loopback production smoke before and after a WAL-safe snapshot/restore. The restore preserved the committed fixture and all seven migrations. Typecheck, lint, build and all 65 tests passed at the Phase 7 checkpoint.
 
 Phase 9 passed typecheck, lint, build and all 65 tests. A headless Chromium smoke used a test instance and checked owner auth and lock, keyboard navigation, trigger/session controls, simulator preview/submission, event rendering, disabled TikTok and widths 320–1280 px.
+
+Phase 10 passed typecheck, lint, build and all 68 tests. Headless Chromium verified keyboard play, setup reuse, scoped audience connection, a simulated like changing score, a deduplicated gift queuing a bonus, both completed command acknowledgements, disconnect, and solo reload.
 
 ## Limitations and pending work
 

@@ -118,3 +118,5 @@ The existing authenticated `events:subscribe` monitor additionally emits `connec
 ## Operator dashboard
 
 `GET /studio` serves the local dashboard shell. Its HTML, script and stylesheet are public on the loopback listener and carry no owner data. All operational data and mutations use the same authenticated `/api/v1` routes above. The dashboard shows the most recent 25 entries for paginated views and refreshes on demand.
+
+`GET /studio/signal-catch` serves the solo-capable game shell. Optional audience play uses the existing scoped `/game` Socket.IO namespace with the specific [Signal Catch command contract](SIGNAL_CATCH.md).
