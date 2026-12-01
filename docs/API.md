@@ -1,6 +1,6 @@
 # API reference
 
-All API errors use `{ "error": { "code": "...", "message": "..." }, "requestId": "..." }`. Successful responses are JSON. HTTP requests are limited to 64 KiB and globally rate-limited to 120 requests/minute per client.
+All API errors use `{ "error": { "code": "...", "message": "..." }, "requestId": "..." }`. Successful responses are JSON. Ordinary HTTP requests are limited to 64 KiB and globally rate-limited to 120 requests/minute per client.
 
 | Method/path           | Auth   | Purpose                                                                  |
 | --------------------- | ------ | ------------------------------------------------------------------------ |
@@ -11,4 +11,18 @@ All API errors use `{ "error": { "code": "...", "message": "..." }, "requestId":
 
 Socket.IO connections provide `auth.token` and `auth.handshake`, where the handshake conforms to `HandshakeSchema` in `@liveplay/shared-protocol`. Server emits `server:welcome`; clients may send `client:heartbeat` with a callback for acknowledgment. The protocol version is `1.0.0`.
 
-OpenAPI JSON is registered at `/documentation/json`; the interactive UI at `/docs` is registered only when `DOCS_ENABLED=true`. The HTTP bearer scheme is `bearerAuth`.
+OpenAPI JSON is registered at `/docs/json`; the interactive UI at `/docs` is registered only when `DOCS_ENABLED=true`. The HTTP bearer scheme is `bearerAuth`.
+
+## Event endpoints
+
+All five endpoints use the owner bearer token. Time filters apply to server receipt, inclusive. Query parameters and input bodies follow the shared Zod schemas.
+
+| Method and path | Result |
+|---|---|
+| POST /api/v1/events/ingest | 202 after commit or 200 for duplicate, both return `{eventId,duplicate}`. Invalid JSON/contract 400, unsupported content type 415, excess bytes 413, rate limit 429, full/closing 503 with Retry-After. |
+| GET /api/v1/events | `{items,nextBefore}`, newest first. Pass numeric `before=nextBefore` for the next page. Limit 1–100, default 25. Filters: streamId, eventType, from, to (ISO timestamps). |
+| GET /api/v1/events/:eventId | Event record with status, attempts, failure and gift accounting. Unknown UUID returns 404. |
+| GET /api/v1/events/stats | Process counters, latency in milliseconds, persistent queue depth and active streak count. |
+| GET /api/v1/events/queue/status | Pending depth including active jobs, active workers, worker and capacity limits. |
+
+Ingest permits 6000 requests per minute per client. Inspect `/docs/json` with DOCS_ENABLED=true on loopback. See [source message examples and Socket.IO subscription](EVENT_PROTOCOL.md).

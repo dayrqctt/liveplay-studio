@@ -1,6 +1,6 @@
 # LivePlay Studio
 
-Personal-use modular monolith for turning future live interaction events into game actions. This repository implements **Phase 1 only**: a secure backend foundation with Fastify, Socket.IO, SQLite/Drizzle, Zod, Pino, and a versioned shared protocol. It does not connect to TikTok LIVE or run games.
+Personal-use modular monolith for turning future live interaction events into game actions. This repository implements **Phases 1 and 2**: a backend foundation and persistent Event Engine with Fastify, Socket.IO, SQLite/Drizzle, Zod, Pino, and a versioned shared protocol. It does not connect to TikTok LIVE or run games.
 
 ## Quick start
 
@@ -20,4 +20,8 @@ Defaults: `127.0.0.1:8787`, SQLite at `./data/liveplay.sqlite`. Read [Developmen
 
 ## Design
 
-The database uses Node's built-in `node:sqlite` through Drizzle's native adapter, avoiding external native dependencies on ARM64. Swagger UI is off by default. Admin REST endpoints and Socket.IO handshakes require a bearer token. Readiness checks SQLite; health is minimal. See [Architecture](docs/ARCHITECTURE.md) and [Deployment](docs/DEPLOYMENT.md).
+The database uses Node's built-in `node:sqlite` through Drizzle's local sqlite-proxy callback, avoiding external native dependencies on ARM64. Swagger UI is off by default. Admin REST endpoints and Socket.IO handshakes require a bearer token. Readiness checks SQLite; health is minimal. See [Architecture](docs/ARCHITECTURE.md) and [Deployment](docs/DEPLOYMENT.md).
+
+## Event Engine
+
+Authenticated sources submit normalized gifts, likes, comments and stream activity to `POST /api/v1/events/ingest`. SQLite stores accepted work before acknowledgment. See [engine operation](docs/EVENT_ENGINE.md), [wire format](docs/EVENT_PROTOCOL.md), [gift counting](docs/GIFT_STREAKS.md) and [load measurements](docs/PERFORMANCE.md).

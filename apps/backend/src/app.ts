@@ -1,3 +1,7 @@
+import { IngestError } from './modules/events/normalize.js';
+import { EventEngine } from './modules/events/engine.js';
+import { eventRoutes } from './routes/events.js';
+import { MonitorNotice } from '@liveplay/shared-protocol';
 import Fastify, { type FastifyInstance } from 'fastify';
 import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
@@ -16,6 +20,12 @@ export async function buildApp(config: AppConfig): Promise<FastifyInstance> {
   const app = Fastify({
     logger: {
       level: config.LOG_LEVEL,
+      serializers: {
+        req: (req: import('fastify').FastifyRequest) => ({
+          method: req.method,
+          route: req.routeOptions?.url,
+        }),
+      },
       redact: {
         paths: [
           'req.headers.authorization',
@@ -45,43 +55,55 @@ export async function buildApp(config: AppConfig): Promise<FastifyInstance> {
     });
     await app.register(swaggerUi, { routePrefix: '/docs' });
   }
-  app.decorate('io', null as unknown as import('socket.io').Server);
+  const engine = new EventEngine(database.client, config, () =>
+    logger.error('Event worker or observer failure'),
+  );
+  app.decorate('events', engine);
+
   registerRoutes(app, config, metrics, database.client, startedAt);
   app.addHook('onResponse', async (request, reply) => {
     metrics.record(reply.statusCode);
   });
   app.setErrorHandler((error, request, reply) => {
-    request.log.error({ err: error, requestId: request.id }, 'Request failed');
+    request.log.warn({ requestId: request.id }, 'Request failed');
     const candidateStatus =
       typeof error === 'object' && error !== null && 'statusCode' in error
         ? error.statusCode
         : undefined;
     const status =
-      typeof candidateStatus === 'number' && candidateStatus >= 400 && candidateStatus < 500
+      typeof candidateStatus === 'number' && candidateStatus >= 400 && candidateStatus <= 503
         ? candidateStatus
         : 500;
-    const message = error instanceof Error ? error.message : 'Request failed';
-    void reply
-      .code(status)
-      .send({
-        error: {
-          code: status === 500 ? 'INTERNAL_ERROR' : 'BAD_REQUEST',
-          message: status === 500 ? 'Internal server error' : message,
-        },
-        requestId: request.id,
-      });
+    const message = error instanceof IngestError ? error.reason : 'Request failed';
+    void reply.code(status).send({
+      error: {
+        code: status === 503 ? 'UNAVAILABLE' : status === 500 ? 'INTERNAL_ERROR' : 'BAD_REQUEST',
+        message: status === 500 ? 'Internal server error' : message,
+      },
+      requestId: request.id,
+    });
   });
   app.setNotFoundHandler((request, reply) => {
     void reply
       .code(404)
       .send({ error: { code: 'NOT_FOUND', message: 'Route not found' }, requestId: request.id });
   });
+  await app.register(async (scope) => eventRoutes(scope, config), { prefix: '/api/v1' });
   app.addHook('onClose', async () => {
     database.close();
     logger.info('Database closed');
   });
   const io = createRealtimeServer(app.server, config, logger);
-  app.io = io;
+  app.decorate('io', io);
+  engine.bus.subscribe((signal) => {
+    if (signal.type === 'normalized' || signal.type === 'gift.finalized') return;
+    const notice = MonitorNotice.parse(signal);
+    io.to('event-monitors').emit(notice.type, notice);
+  });
+  app.addHook('preClose', async () => {
+    await engine.close();
+    io.disconnectSockets(true);
+  });
   app.addHook('onClose', async () => {
     await io.close();
   });
@@ -91,6 +113,7 @@ export async function buildApp(config: AppConfig): Promise<FastifyInstance> {
 
 declare module 'fastify' {
   interface FastifyInstance {
+    events: EventEngine;
     io: import('socket.io').Server;
   }
 }

@@ -72,7 +72,13 @@ export function registerRoutes(
           },
           401: {
             type: 'object',
-            properties: { error: { type: 'object' }, requestId: { type: 'string' } },
+            properties: {
+              error: {
+                type: 'object',
+                properties: { code: { type: 'string' }, message: { type: 'string' } },
+              },
+              requestId: { type: 'string' },
+            },
             required: ['error', 'requestId'],
           },
         },
@@ -96,6 +102,7 @@ export function registerRoutes(
             type: 'object',
             properties: {
               uptimeSeconds: { type: 'integer' },
+              events: { type: 'object', additionalProperties: true },
               memory: { type: 'object', additionalProperties: { type: 'number' } },
               activeConnections: { type: 'integer' },
               requests: {
@@ -108,12 +115,21 @@ export function registerRoutes(
           },
           401: {
             type: 'object',
-            properties: { error: { type: 'object' }, requestId: { type: 'string' } },
+            properties: {
+              error: {
+                type: 'object',
+                properties: { code: { type: 'string' }, message: { type: 'string' } },
+              },
+              requestId: { type: 'string' },
+            },
             required: ['error', 'requestId'],
           },
         },
       },
     },
-    async () => metrics.snapshot(app.io.engine.clientsCount, startedAt),
+    async () => ({
+      ...metrics.snapshot(app.io.engine.clientsCount, startedAt),
+      events: app.events.stats(),
+    }),
   );
 }

@@ -8,15 +8,16 @@
     "packages/shared-protocol"
   ],
   "scripts": {
-    "dev": "npm run dev -w @liveplay/backend",
+    "dev": "npm run build -w @liveplay/shared-protocol && node --watch --env-file-if-exists=.env --import tsx apps/backend/src/server.ts",
     "build": "npm run build -w @liveplay/shared-protocol && npm run build -w @liveplay/backend",
-    "start": "npm run start -w @liveplay/backend",
+    "start": "node --env-file-if-exists=.env apps/backend/dist/server.js",
     "lint": "eslint .",
     "format": "prettier --write .",
     "typecheck": "npm run build -w @liveplay/shared-protocol && npm run typecheck -w @liveplay/backend",
     "test": "vitest run",
     "test:watch": "vitest",
-    "db:migrate": "npm run db:migrate -w @liveplay/backend"
+    "db:migrate": "node --env-file-if-exists=.env --import tsx apps/backend/src/database/migrate-cli.ts",
+    "pretest": "npm run build -w @liveplay/shared-protocol"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.1",

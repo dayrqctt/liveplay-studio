@@ -9,3 +9,5 @@
 - Node's built-in SQLite API is a release candidate in the current Node 26 line. Reassess on Node upgrades and retain migrations/backups before production use.
 
 This is a single-owner foundation, not a hardened public multi-user service. No TLS termination or remote exposure is configured.
+
+Event ingestion and history require the same single-owner token as the admin endpoints. An authenticated owner vouches for the source name. Source names are namespaces, not independent security principals. Socket clients must authenticate and opt in to lifecycle notices. Notifications contain only event ID, bounded rejection reason, or queue depth. Payload and metadata fields are allowlisted. Display names, usernames and avatar URLs are discarded before persistence. Only streak gifts retain userId for accounting. Comments and supplied identifiers can still contain personal information. Keep the database private and choose appropriate retention. Logical cleanup is not secure deletion of backups or SQLite pages.

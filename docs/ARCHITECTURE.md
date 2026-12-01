@@ -1,9 +1,5 @@
 # Architecture
 
-Phase 1 is a single Node.js modular monolith. Fastify owns HTTP routes and lifecycle; Socket.IO shares its HTTP server. The `@liveplay/shared-protocol` workspace contains protocol types and Zod schemas without backend dependencies. Configuration is validated once at startup. SQLite uses Node 26's built-in `node:sqlite` driver with Drizzle's node-sqlite adapter, avoiding third-party native addons on ARM64.
+Fastify, Socket.IO and SQLite run in a single Node process on loopback. The shared package contains protocol types and runtime validation. Fastify owns shutdown. SQLite uses WAL on disk, foreign keys, a busy timeout, and versioned SQL migrations executed under BEGIN IMMEDIATE. Drizzle uses a local sqlite-proxy callback. The Event Engine uses synchronous parameterized statements for short transactions with no await inside the transaction.
 
-The database currently has only migration bookkeeping and `server_metadata`; future gameplay tables are intentionally deferred. Startup enables foreign keys, a busy timeout, and WAL for file-backed databases. Migration SQL is versioned in the database bootstrap, idempotently applied within a transaction; the matching SQL artifact is kept in `apps/backend/src/database/migrations` for review.
-
-The current realtime handshake authenticates a bearer token in Socket.IO auth and validates the protocol handshake. The server emits a versioned welcome and acknowledges heartbeat messages. No game engine, TikTok connector, event queue, or command routing exists yet.
-
-The application defaults to `127.0.0.1:8787`. HTTP health and readiness routes reveal only basic status. Admin status/metrics require a bearer token. Swagger UI is disabled unless `DOCS_ENABLED=true`.
+Flow: authenticated HTTP or trusted in-process adapter → Zod normalizer → SQLite admission and deduplication → ordered worker → atomic gift accounting and terminal status → typed EventBus. Monitoring projects lifecycle signals into a private Socket.IO room. Phase 3 consumers can subscribe to normalized results and gift finalizations. Details are in [Event Engine](EVENT_ENGINE.md).
