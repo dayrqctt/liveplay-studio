@@ -12,4 +12,4 @@ Tests use temporary isolated databases and do not touch `data/liveplay.sqlite`. 
 
 Run commands from the repository root. The root scripts read .env and the normal default path is data/liveplay.sqlite. If only the legacy apps/backend/data/liveplay.sqlite exists, the default opens it. Set an explicit absolute DATABASE_PATH if both files exist.
 
-Run npm test for protocol, HTTP, database, recovery, realtime and queue tests. Loopback networking must be available for socket integration. Run npm run build then nice -n 10 node scripts/event-load.mjs for the bounded local load test. Each stage creates and removes its own temporary WAL database. Build copies both SQL migrations alongside the compiled module.
+Run npm test for protocol, HTTP, database, recovery, realtime, queue, and game-management tests. Loopback networking must be available for socket integration. Run npm run build then nice -n 10 node scripts/event-load.mjs for the bounded local load test. Each stage creates and removes its own temporary WAL database. Build copies all SQL migrations alongside the compiled module.

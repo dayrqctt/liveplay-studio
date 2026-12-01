@@ -44,3 +44,23 @@ All endpoints below require the owner bearer token and use strict Zod validation
 | GET /api/v1/triggers/metrics | Trigger evaluation and outbox metrics. |
 
 Socket.IO subscribers additionally receive `trigger.matched`, `trigger.skipped`, `action.queued`, `action.delivered`, and `action.failed`. They are monitoring projections only; query the authenticated API for durable state.
+
+## Game Management endpoints
+
+All endpoints below require the owner bearer token. They accept strict, bounded Zod contracts and ordinary request limits. A game ID is lowercase `[a-z][a-z0-9_-]{0,63}`; game versions are semantic versions. Configuration and metadata are at most 32 primitive settings, and capability declarations are bounded parameter contracts rather than executable JSON Schema.
+
+| Method and path | Result |
+|---|---|
+| GET/POST `/api/v1/games` | Lists registered games or creates one (201). |
+| GET/PATCH `/api/v1/games/:gameId` | Retrieves or changes game metadata, configuration, or enabled state. |
+| GET `/api/v1/games/:gameId/capabilities` | Lists declared action capabilities for a game. |
+| PUT/DELETE `/api/v1/games/:gameId/capabilities/:actionType` | Creates/replaces or removes a bounded action parameter declaration. |
+| GET/POST `/api/v1/game-sessions` | Lists sessions (filters: `gameId`, `state`, `before`, `limit`) or creates a `created` session (201). |
+| GET `/api/v1/game-sessions/:sessionId` | Retrieves durable session state and timestamps. |
+| POST `/api/v1/game-sessions/:sessionId/start` | Moves `created` or `recovering` to `active`. |
+| POST `/api/v1/game-sessions/:sessionId/stop` | Moves `created`, `active`, or `recovering` to `stopped`. |
+| POST `/api/v1/game-sessions/:sessionId/recover` | Moves `active` or `stopped` to `recovering`; accepts bounded metadata. |
+| GET/POST `/api/v1/game-sessions/:sessionId/players` | Lists players or joins a player to an `active`/`recovering` session. |
+| DELETE `/api/v1/game-sessions/:sessionId/players/:playerId` | Marks a joined player as left (204). |
+
+There can be only one `active` or `recovering` session for one `(gameId, streamId)`. A player ID is unique within a session but can exist in other sessions. The management API does not bind an action, open a game connection, or deliver commands; those functions are deferred to Phase 5.

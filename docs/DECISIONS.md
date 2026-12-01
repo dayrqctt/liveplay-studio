@@ -15,3 +15,6 @@
 | Trigger ledger and outbox | Rule consumption, counters, cooldowns, and commands are committed in the Event Engine transaction; a separate persistent outbox provides recovery and at-least-once dispatch. |
 | Declarative rules | Conditions and action parameters are typed, field-allowlisted schemas. No user-supplied executable expression crosses the administration boundary. |
 | Mock adapter first | Phase 3 validates command lifecycle without pretending to execute a game. A future adapter must honor action idempotency keys. |
+| Declarative Game Management | Game metadata, configuration, and capabilities are persisted with strict bounded Zod contracts. Capability parameter declarations are primitive allowlists, not executable code or arbitrary JSON Schema. |
+| Isolated session ownership | A partial SQLite unique index permits at most one `active` or `recovering` session for a `(game_id, stream_id)` pair, preventing ambiguous future routing. Player identity is unique per session, not globally. |
+| Phase 5 boundary | The shared catalog can only locate an enabled active session whose game declares an action. It never sends a command, claims the outbox, authenticates a game client, or acknowledges execution. |

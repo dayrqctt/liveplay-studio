@@ -1,6 +1,8 @@
 import { IngestError } from './modules/events/normalize.js';
 import { EventEngine } from './modules/events/engine.js';
 import { TriggerEngine } from './modules/triggers/engine.js';
+import { GameRepository } from './modules/games/repository.js';
+import { gameRoutes } from './routes/games.js';
 import { triggerRoutes } from './routes/triggers.js';
 import { eventRoutes } from './routes/events.js';
 import { MonitorNotice } from '@liveplay/shared-protocol';
@@ -61,9 +63,11 @@ export async function buildApp(config: AppConfig): Promise<FastifyInstance> {
     logger.error('Event worker or observer failure'),
   );
   const triggers = new TriggerEngine(database.client, config, (notice) => engine.bus.publish(notice));
+  const games = new GameRepository(database.client);
   engine.setTrigger(triggers);
   app.decorate('events', engine);
   app.decorate('triggers', triggers);
+  app.decorate('games', games);
 
   registerRoutes(app, config, metrics, database.client, startedAt);
   app.addHook('onResponse', async (request, reply) => {
@@ -95,6 +99,7 @@ export async function buildApp(config: AppConfig): Promise<FastifyInstance> {
   });
   await app.register(async (scope) => eventRoutes(scope, config), { prefix: '/api/v1' });
   await app.register(async (scope) => triggerRoutes(scope, config), { prefix: '/api/v1' });
+  await app.register(async (scope) => gameRoutes(scope, config), { prefix: '/api/v1' });
   app.addHook('onClose', async () => {
     database.close();
     logger.info('Database closed');
@@ -121,6 +126,7 @@ declare module 'fastify' {
   interface FastifyInstance {
     events: EventEngine;
     triggers: TriggerEngine;
+    games: GameRepository;
     io: import('socket.io').Server;
   }
 }

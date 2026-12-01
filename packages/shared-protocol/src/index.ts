@@ -71,3 +71,4 @@ export type CommandAcknowledgment = z.infer<typeof CommandAcknowledgmentSchema>;
 export type ProtocolError = z.infer<typeof ProtocolErrorSchema>;
 export * from './events.js';
 export * from './actions.js';
+export * from './games.js';
