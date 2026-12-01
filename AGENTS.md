@@ -2,7 +2,7 @@
 
 ## Objective
 
-Build a personal-use modular monolith that receives normalized live interactions and eventually dispatches game actions. Implement only the currently approved phase; Phase 1 is backend foundation.
+Build a personal-use modular monolith that receives normalized live interactions and eventually dispatches game actions. Implement only the currently approved phase; Phase 2 adds the Event Engine to the verified backend foundation.
 
 ## Architecture rules
 
@@ -25,7 +25,7 @@ Build a personal-use modular monolith that receives normalized live interactions
 - Production requires a strong API_TOKEN. Keep `.env`, SQLite files, and secrets out of version control.
 - Use request size limits, rate limiting, secure headers, explicit CORS origins, and safe errors.
 - Never bind publicly, expose port 8787, or change host firewall/network services without owner approval.
-- Do not change 9Router, Nginx, SSH, OpenCode, AppArmor, firewall rules, global Node.js, or the operating system. Never run privileged commands or install persistent systemd services in Phase 1.
+- Do not change 9Router, Nginx, SSH, OpenCode, AppArmor, firewall rules, global Node.js, or the operating system. Never run privileged commands or install persistent systemd services in Phase 2.
 
 ## Testing requirements
 
@@ -47,4 +47,13 @@ The host is Ubuntu 24.04 ARM64 with 2 vCPU, 11 GiB RAM, and approximately 80 GB 
 
 ## Future Codex sessions
 
-Read these instructions and the current README/roadmap before changes. Inspect `git status` and existing files first. Continue the modular monolith and preserve the security/service restrictions above. Do not infer approval for later phases from the roadmap.
+Start each new session by reading `docs/PROJECT_STATE.md` and `docs/HANDOFF.md`, then read these instructions and the current README/roadmap. Read `docs/DECISIONS.md` when architecture decisions are relevant. Inspect `git status` and only the files required for the current task; use targeted searches and bounded terminal output rather than repository-wide scans or large file dumps. Continue the modular monolith and preserve the security/service restrictions above. Do not infer approval for later phases from the roadmap.
+
+Before changing event processing, read docs/EVENT_ENGINE.md, docs/EVENT_PROTOCOL.md and docs/GIFT_STREAKS.md. Keep acceptance and deduplication atomic, preserve stream ordering, and publish results only after commit. Use isolated databases for benchmarks. Phase 3 requires owner approval.
+
+## Session efficiency and checkpoints
+
+- Keep explanations concise. Avoid repeating successful tests unless a change or the task requires them.
+- Update project memory after every completed milestone; never store secrets in project memory.
+- Create a verified local Git checkpoint between phases.
+- Stop after completing the approved milestone and wait for owner approval before beginning the next phase.
