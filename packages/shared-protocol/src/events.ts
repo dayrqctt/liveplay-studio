@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ConnectorNotice } from './connectors.js';
 const id = z.string().min(1).max(128);
 const count = z.number().int().positive().max(1_000_000);
 export const eventTypes = [
@@ -112,4 +113,5 @@ export const MonitorNotice = z.discriminatedUnion('type', [
     actionId: z.uuid(),
     terminal: z.boolean().optional(),
   }),
+  ...ConnectorNotice.options,
 ]);

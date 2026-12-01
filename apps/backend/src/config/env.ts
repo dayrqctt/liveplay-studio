@@ -24,6 +24,13 @@ const envSchema = z.object({
   GAME_ACK_TIMEOUT_MS: z.coerce.number().int().min(100).max(60000).default(3000),
   GAME_MAX_CONNECTIONS: z.coerce.number().int().min(1).max(100).default(16),
   GAME_MAX_BYTES: z.coerce.number().int().min(1024).max(65536).default(16384),
+  TIKTOK_ENABLED: z.enum(['true', 'false']).default('false').transform((v) => v === 'true'),
+  TIKTOK_MAX_CONNECTIONS: z.coerce.number().int().min(1).max(16).default(4),
+  TIKTOK_MAX_RETRIES: z.coerce.number().int().min(0).max(10).default(3),
+  TIKTOK_RETRY_BASE_MS: z.coerce.number().int().min(1000).max(120000).default(2000),
+  TIKTOK_QUEUE_CAPACITY: z.coerce.number().int().min(1).max(2048).default(128),
+  TIKTOK_QUEUE_WAIT_MS: z.coerce.number().int().min(100).max(30000).default(2000),
+  TIKTOK_EULER_API_KEY: z.string().min(1).max(512).optional(),
   SIMULATOR_ENABLED: z
     .enum(['true', 'false'])
     .default('true')

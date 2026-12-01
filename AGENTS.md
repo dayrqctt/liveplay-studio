@@ -2,7 +2,7 @@
 
 ## Objective
 
-Build a personal-use modular monolith that receives normalized live interactions and eventually dispatches game actions. Implement only the currently approved phase; Phase 2 adds the Event Engine to the verified backend foundation.
+Build a personal-use modular monolith that receives normalized live interactions and eventually dispatches game actions. Implement only the currently approved phase. Read the project state for completed phases and the current approval boundary.
 
 ## Architecture rules
 
@@ -49,7 +49,7 @@ The host is Ubuntu 24.04 ARM64 with 2 vCPU, 11 GiB RAM, and approximately 80 GB 
 
 Start each new session by reading `docs/PROJECT_STATE.md` and `docs/HANDOFF.md`, then read these instructions and the current README/roadmap. Read `docs/DECISIONS.md` when architecture decisions are relevant. Inspect `git status` and only the files required for the current task; use targeted searches and bounded terminal output rather than repository-wide scans or large file dumps. Continue the modular monolith and preserve the security/service restrictions above. Do not infer approval for later phases from the roadmap.
 
-Before changing event processing, read docs/EVENT_ENGINE.md, docs/EVENT_PROTOCOL.md and docs/GIFT_STREAKS.md. Keep acceptance and deduplication atomic, preserve stream ordering, and publish results only after commit. Use isolated databases for benchmarks. Phase 3 requires owner approval.
+Before changing event processing, read docs/EVENT_ENGINE.md, docs/EVENT_PROTOCOL.md and docs/GIFT_STREAKS.md. Keep acceptance and deduplication atomic, preserve stream ordering, and publish results only after commit. Use isolated databases for benchmarks. Phase 8 requires owner approval. Run TikTok checks with mocks unless the owner supplies an authorized public LIVE stream for a real smoke test.
 
 ## Session efficiency and checkpoints
 

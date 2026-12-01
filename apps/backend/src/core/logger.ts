@@ -10,6 +10,7 @@ export function createLogger(config: AppConfig) {
         'headers.authorization',
         '*.token',
         '*.API_TOKEN',
+        '*.TIKTOK_EULER_API_KEY',
         'apiToken',
       ],
       censor: '[REDACTED]',

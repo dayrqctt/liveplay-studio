@@ -23,3 +23,9 @@ The private `/game` namespace authenticates a hashed, session-scoped credential 
 `modules/simulator` is an orchestration layer, not a second ingestion path. `generator.ts` holds pure deterministic functions (`SimulationRandom`, `EventFactory`, `scenarioEvents`) and produces protocol-valid source events; `runner.ts` submits them through `EventEngine.ingest`. Simulated work therefore shares validation, admission, deduplication, partitioning, the trigger ledger and the transactional outbox with a real source, and simulated commands travel the unchanged Phase 5 outbox and `/game` path.
 
 `simulation_runs` stores orchestration metadata only: kind, state, counters, timings, the accepted request and stream IDs. Event envelopes and command payloads are never duplicated, and runs are never joined into event processing. One run executes per process; queue headroom is awaited so a run applies backpressure instead of overflowing admission. Shutdown cancels the active run and marks stale rows `failed`, so no run claims activity after a restart.
+
+## Phase 7 TikTok LIVE source
+
+The replaceable adapter implements `LiveConnector`. The manager owns one lifecycle, retry budget and FIFO per registered connection. It emits only validated protocol-shaped input into `EventEngine.ingest`. The Event Engine retains admission, stream partition ordering, durable deduplication and gift accounting. Existing trigger evaluation, transactional outbox and command routing deliver actions to the Game SDK.
+
+Migration `0007_tiktok_connections` adds configuration and safe lifecycle metadata. The connection manager reconciles stale states on startup and closes upstream connections before the Event Engine and SQLite shut down. It publishes process-local notifications through the existing EventBus to the private Socket.IO monitor. [TikTok operation and limitations](TIKTOK_INTEGRATION.md)

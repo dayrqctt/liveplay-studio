@@ -27,5 +27,8 @@
     "@types/node": "^24.10.1",
     "socket.io-client": "^4.8.1",
     "tsx": "^4.20.6"
+  },
+  "optionalDependencies": {
+    "tiktok-live-connector": "2.5.0"
   }
 }

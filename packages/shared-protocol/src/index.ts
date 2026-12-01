@@ -47,6 +47,7 @@ export type Handshake = z.infer<typeof HandshakeSchema>;
 export type EventEnvelope = z.infer<typeof EventEnvelopeSchema>;
 export type ProtocolError = z.infer<typeof ProtocolErrorSchema>;
 export * from './events.js';
+export * from './connectors.js';
 export * from './actions.js';
 export * from './games.js';
 export * from './commands.js';

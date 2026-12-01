@@ -6,6 +6,10 @@ import { GameCredentialRepository } from './modules/games/credentials.js';
 import { CommandBus, RoutedActionDispatcher } from './modules/commands/bus.js';
 import { MockGameAdapter } from './modules/triggers/adapter.js';
 import { gameRoutes } from './routes/games.js';
+import { tiktokRoutes } from './routes/tiktok.js';
+import { TikTokConnectionManager } from './modules/tiktok/manager.js';
+import { TikTokConnector } from './modules/tiktok/tiktok.js';
+import type { ConnectorFactory } from './modules/tiktok/connector.js';
 import { simulatorRoutes } from './routes/simulator.js';
 import { SimulatorRunner } from './modules/simulator/runner.js';
 import { triggerRoutes } from './routes/triggers.js';
@@ -25,7 +29,10 @@ import { registerRoutes } from './routes/register.js';
 import { createRealtimeServer } from './realtime/socket.js';
 import { GameGateway } from './realtime/game-gateway.js';
 
-export async function buildApp(config: AppConfig): Promise<FastifyInstance> {
+export async function buildApp(
+  config: AppConfig,
+  tiktokFactory: ConnectorFactory = () => new TikTokConnector(config.TIKTOK_EULER_API_KEY),
+): Promise<FastifyInstance> {
   const logger = createLogger(config);
   const app = Fastify({
     logger: {
@@ -42,6 +49,7 @@ export async function buildApp(config: AppConfig): Promise<FastifyInstance> {
           'headers.authorization',
           '*.token',
           '*.API_TOKEN',
+          '*.TIKTOK_EULER_API_KEY',
           'apiToken',
         ],
         censor: '[REDACTED]',
@@ -72,6 +80,8 @@ export async function buildApp(config: AppConfig): Promise<FastifyInstance> {
   const triggers = new TriggerEngine(database.client, config, (notice) => engine.bus.publish(notice), new RoutedActionDispatcher(commands, new MockGameAdapter()));
   engine.setTrigger(triggers);
   const simulator = new SimulatorRunner(database.client, config, engine);
+  const tiktok = new TikTokConnectionManager(database.client, config, engine, tiktokFactory);
+  app.decorate('tiktok', tiktok);
   app.decorate('events', engine);
   app.decorate('triggers', triggers);
   app.decorate('games', games);
@@ -111,6 +121,7 @@ export async function buildApp(config: AppConfig): Promise<FastifyInstance> {
   await app.register(async (scope) => triggerRoutes(scope, config), { prefix: '/api/v1' });
   await app.register(async (scope) => gameRoutes(scope, config), { prefix: '/api/v1' });
   await app.register(async (scope) => simulatorRoutes(scope, config), { prefix: '/api/v1' });
+  await app.register(async (scope) => tiktokRoutes(scope, config), { prefix: '/api/v1' });
   app.addHook('onClose', async () => {
     database.close();
     logger.info('Database closed');
@@ -126,6 +137,7 @@ export async function buildApp(config: AppConfig): Promise<FastifyInstance> {
     io.to('event-monitors').emit(notice.type, notice);
   });
   app.addHook('preClose', async () => {
+    await tiktok.close();
     await simulator.close();
     await engine.close();
     io.disconnectSockets(true);
@@ -145,6 +157,7 @@ declare module 'fastify' {
     gameCredentials: GameCredentialRepository;
     commands: CommandBus;
     simulator: SimulatorRunner;
+    tiktok: TikTokConnectionManager;
     gameGateway: GameGateway;
     io: import('socket.io').Server;
   }

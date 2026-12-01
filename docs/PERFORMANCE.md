@@ -37,3 +37,27 @@ Measured on the same VPS on 2026-12-01 with `npm run build && nice -n 10 node sc
 Every run completed with zero rejected and zero failed submissions, and every queue drained. Processed/s for the 100/s stage exceeds the offered rate because it averages over the whole stage including the drain, and because earlier stages' final events were still being processed. Latency is server receipt to processing commit. These are short, paced, in-process injection bursts with a file-backed database; they exclude network transport, real adapters, gift-heavy streams and long retention cost. Run `node scripts/simulator-load.mjs` to reproduce.
 
 Read the table with three limits in mind. `processed`, `meanLatencyMs`, `maxLatencyMs` and RSS are process-wide counters that keep accumulating across stages in one process, so only the first row is isolated; later rows include work and stall time from earlier stages. `peakQueueDepth` is sampled every 50 ms, so a burst shorter than the sampling interval can be missed. RSS is read inside the process that also runs the load generator, so application and generator memory are mixed and `rssDelta` is not a clean per-stage baseline.
+
+## Phase 7 TikTok fixture benchmark
+
+Run `npm run build`, then `node scripts/tiktok-benchmark.mjs`. The benchmark uses an in-memory database and a mock Webcast source. It warms the mapper before measuring isolated mapping and resets counters, elapsed time, CPU and memory baselines before the paced pipeline stage. It sends 2,400 mixed fixtures in batches of 40, including 200 duplicated messages and 200 invalid messages. The engine processes admission and trigger evaluation with an empty rule set. A separate integration test covers outbox and Game SDK delivery. The benchmark excludes upstream networking and signing, real LIVE throughput and file-backed SQLite I/O.
+
+Measured on ARM64 with Node v26.13.1. This is one run.
+
+| Metric | Mapping only | Mock connector and Event Engine |
+|---|---:|---:|
+| Received | 2,400 | 2,400 |
+| Mapped | 2,200 | 2,200 |
+| Processed | — | 2,000 |
+| Duplicates | — | 200 |
+| Rejected | 200 | 200 |
+| Dropped / processing failures | — | 0 / 0 |
+| Peak FIFO / engine depth | — | 37 / 32 |
+| Mean receipt-to-processing commit | — | 11.45 ms |
+| Elapsed | 15.93 ms | 1,581.58 ms |
+| Process CPU time | 27.60 ms | 1,551.10 ms |
+| Process CPU as fraction of one core | 173.3% | 98.1% |
+| RSS start / sampled peak | 172.4 / 172.5 MiB | 172.5 / 227.9 MiB |
+| Heap change | +9.0 MiB | −0.4 MiB |
+
+The CPU percentage includes runtime helper threads and may exceed 100%. RSS includes the full process and is sampled between batches. Heap deltas depend on GC timing. Engine latency starts at receipt into the Event Engine and excludes time in the connector FIFO. The pipeline stage drains each batch before sending the next.

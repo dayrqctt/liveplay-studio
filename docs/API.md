@@ -96,3 +96,21 @@ All simulator endpoints require the owner bearer token. They are orchestration o
 Run states are `queued`, `running`, `completed`, `failed` and `cancelled`. Counters are orchestration facts only: engine truth stays in `/events` and `/commands`.
 
 Games use Socket.IO namespace `/game` on the existing loopback server, with `auth.credential` and `auth.handshake` (`protocolVersion`, `gameId`, `sessionId`, `gameVersion`, client identification). They receive `game:command`, emit `game:command-ack` (`accepted`, `completed`, or `failed`), and may emit `game:heartbeat`. `completed` is the execution acknowledgement; `accepted` is not delivery success. Duplicate command IDs and acknowledgements are safe. See [GAME_SDK.md](GAME_SDK.md).
+
+## TikTok LIVE connections
+
+Owner bearer authentication applies to every operation. IDs are UUIDs. The create body accepts only `username` (case-normalized, optional leading `@`). Query parameters and unexpected body fields are rejected. A disabled connector can still store and list configuration.
+
+| Method and path | Response |
+|---|---|
+| GET `/api/v1/tiktok/connections` | `200` and `{items}`. |
+| POST `/api/v1/tiktok/connections` | `201` and a new `idle` connection. |
+| GET `/api/v1/tiktok/connections/:connectionId` | `200` and lifecycle status. |
+| POST `/api/v1/tiktok/connections/:connectionId/connect` | `202` and a `connecting` row. Poll status for the outcome. Limit six attempts per minute. |
+| POST `/api/v1/tiktok/connections/:connectionId/disconnect` | `200` and the settled row. An inactive row is returned as-is. |
+| GET `/api/v1/tiktok/connections/:connectionId/metrics` | `200` and `{counters,queueDepth,peakQueueDepth}`. |
+| DELETE `/api/v1/tiktok/connections/:connectionId` | `204` for an inactive connection. |
+
+The connection view includes `id`, `username`, `state`, `roomId`, `streamState`, `lastError`, `reconnectAttempts`, `createdAt` and `updatedAt`. Invalid input returns `400`, unknown IDs return `404`, and disabled, duplicate, capacity or active-delete conflicts return `409`.
+
+The existing authenticated `events:subscribe` monitor additionally emits `connector.state` with stream state and reconnect count, `connector.metrics` with counters and queue depth, and `connector.error` with a sanitized code. Metrics are coalesced and emitted when a connection stops. [TikTok integration and troubleshooting](TIKTOK_INTEGRATION.md)

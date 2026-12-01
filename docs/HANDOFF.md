@@ -2,20 +2,16 @@
 
 ## Milestone
 
-Phase 6 Event Simulator is complete and checkpointed. Do not start Phase 7 without owner approval.
-
-## Proposed next milestone
-
-Phase 7 TikTok LIVE Integration: connector adapter, lifecycle/reconnect/error handling, normalization, compliance and documented connector limitations. Preserve the loopback-only binding, the single outbox, stable idempotency keys, and the simulator's bounded-run pattern when generating connector test load.
+Phase 7 adds the optional TikTok LIVE connector with authenticated management, bounded ingress and reconnect, and persistent lifecycle metadata. Read [TikTok integration](TIKTOK_INTEGRATION.md) before enabling it. Phase 6 is checkpointed at `90a7b07`.
 
 ## Start a fresh session
 
-Read `AGENTS.md`, `PROJECT_STATE.md`, this file, `README.md`, and `docs/ROADMAP.md`. For connector work also read `EVENT_PROTOCOL.md`, `EVENT_ENGINE.md`, `GIFT_STREAKS.md`, `TRIGGER_ENGINE.md`, `ACTION_OUTBOX.md`, `GAME_SDK.md`, `SIMULATOR.md`, `API.md`, and `ARCHITECTURE.md`. Inspect `git status`, then target the connector, event and protocol modules only as required.
+Read `AGENTS.md`, `PROJECT_STATE.md`, this file, the README and the roadmap, then inspect Git status. When working on TikTok event processing, read `TIKTOK_INTEGRATION.md`, `EVENT_PROTOCOL.md`, `EVENT_ENGINE.md`, `GIFT_STREAKS.md`, `TRIGGER_ENGINE.md`, `ACTION_OUTBOX.md`, `GAME_SDK.md`, `API.md`, and `ARCHITECTURE.md` as needed.
 
-## Required validation
+## Verification
 
-Run `npm run typecheck`, `npm run lint`, `npm run build`, and `npm test` for application changes. Phase 6 ran all four successfully (50 tests). Use isolated temporary SQLite files for any benchmark; do not use production SQLite files. `node scripts/simulator-load.mjs` is the bounded local load check.
+Run `npm run typecheck`, `npm run lint`, `npm run build`, and `npm test` for application changes. The final suite passed all 65 tests. The TikTok tests cover mapping, lifecycle, backpressure, protected API and monitor access, migration and end-to-end mock delivery to the Game SDK. Use `node scripts/tiktok-benchmark.mjs` after building for the bounded fixture check. The production-build smoke used loopback port 8787 and in-memory SQLite. Real LIVE testing awaits an authorized stream supplied by the owner.
 
-## Blockers
+## Phase boundary
 
-No Phase 6 technical blocker is known after verification. The next boundary is owner approval for Phase 7.
+Phase 8 concerns production deployment, secure connectivity, backups and recovery. It requires owner approval. Keep the loopback-only and VPS service restrictions.

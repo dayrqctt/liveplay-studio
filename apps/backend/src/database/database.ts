@@ -6,7 +6,15 @@ import { drizzle as proxyDrizzle } from 'drizzle-orm/sqlite-proxy';
 import * as schema from './schema.js';
 
 export type DatabaseHandle = ReturnType<typeof proxyDrizzle<typeof schema>>;
-const migrations = ['0001_foundation', '0002_events', '0003_triggers', '0004_game_management', '0005_command_bus', '0006_simulation_runs'];
+const migrations = [
+  '0001_foundation',
+  '0002_events',
+  '0003_triggers',
+  '0004_game_management',
+  '0005_command_bus',
+  '0006_simulation_runs',
+  '0007_tiktok_connections',
+];
 export async function openDatabase(
   path: string,
   logger?: { info: (obj: object, msg: string) => void },

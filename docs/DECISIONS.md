@@ -26,3 +26,6 @@
 | Deterministic seeded generation | A mulberry32 seed makes previews match runs and makes load tests reproducible; no `Math.random` in the simulator. |
 | One active run per process | Prevents self-inflicted admission pressure and keeps counters interpretable. Extra starts return `409`. |
 | Bounded simulation with backpressure | Queue-headroom waiting plus explicit event and rate limits turn overload into an explicit `400` instead of an uninterpretable flood of `503`. |
+| Replaceable TikTok adapter | Keep the optional unofficial Webcast dependency behind a small source interface. Use one public lookup and stop on access restrictions. |
+| Single admission pipeline | The bounded ingress FIFO retries only temporary queue pressure. SQLite admission, deduplication, gift accounting and the outbox remain in the existing modules. |
+| Explicit connection recovery | Retry budgets apply per manual session. A restart marks interrupted rows stopped and leaves new outbound connections to the owner. |

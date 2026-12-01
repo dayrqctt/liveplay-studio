@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { io as createClient, type Socket } from 'socket.io-client';
 import { loadConfig } from '../src/config/env.js';
-import { openDatabase } from '../src/database/database.js';
+import { openDatabase, runMigrations } from '../src/database/database.js';
 import { serverMetadata } from '../src/database/schema.js';
 import { buildApp } from '../src/app.js';
 import { EventEnvelopeSchema, HandshakeSchema, PROTOCOL_VERSION } from '@liveplay/shared-protocol';
@@ -47,7 +47,7 @@ describe('database foundation', () => {
   it('applies versioned migrations idempotently and enforces foreign keys', async () => {
     const database = await openDatabase(':memory:');
     cleanups.push(async () => database.close());
-    expect(database.client.prepare('SELECT version FROM schema_migrations').all()).toHaveLength(6);
+    expect(database.client.prepare('SELECT version FROM schema_migrations').all()).toHaveLength(7);
     database.client.exec(
       'CREATE TABLE parent (id INTEGER PRIMARY KEY); CREATE TABLE child (parent_id INTEGER REFERENCES parent(id));',
     );
@@ -78,6 +78,20 @@ describe('database foundation', () => {
         }
       ).n,
     ).toBe(before.n);
+  });
+  it('upgrades a Phase 6 database without changing existing records', async () => {
+    const database = await openDatabase(':memory:');
+    cleanups.push(async () => database.close());
+    database.client.exec(`
+      DROP TABLE tiktok_connections;
+      DELETE FROM schema_migrations WHERE version='0007_tiktok_connections';
+      INSERT INTO server_metadata (key, value, updated_at) VALUES ('phase6', 'preserved', '2026-01-01');
+    `);
+    runMigrations(database.client);
+    runMigrations(database.client);
+    expect(database.client.prepare('SELECT version FROM schema_migrations').all()).toHaveLength(7);
+    expect(database.client.prepare('SELECT * FROM tiktok_connections').all()).toEqual([]);
+    expect(database.client.prepare("SELECT value FROM server_metadata WHERE key='phase6'").get()).toMatchObject({ value: 'preserved' });
   });
   it('initializes a temporary file database', async () => {
     const directory = await mkdtemp(join(tmpdir(), 'liveplay-test-'));

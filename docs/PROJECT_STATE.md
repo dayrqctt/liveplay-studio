@@ -7,7 +7,8 @@
 - Phase 3 — Trigger Engine: complete (`76cc0bc`).
 - Phase 4 — Game Management: complete (`b33f88a`).
 - Phase 5 — Command Bus and Game SDK: complete (`06141ec`).
-- Phase 6 — Event Simulator: complete (checkpoint recorded after this update).
+- Phase 6 — Event Simulator: complete (`90a7b07`).
+- Phase 7 — TikTok LIVE Integration: implemented and verified locally with fixtures.
 
 ## Current implementation
 
@@ -15,10 +16,14 @@ The loopback-only backend accepts authenticated normalized events. SQLite persis
 
 Phase 6 adds deterministic scenario generation, stored-event replay and bounded load runs through `/api/v1/simulator`. Simulated events travel the ordinary ingestion path, so they share validation, admission, deduplication, partitioning, the trigger ledger, the outbox and command delivery with real traffic. One run executes per process, applies queue backpressure, is cancellable, and stores only orchestration metadata in `simulation_runs`.
 
+Phase 7 adds an opt-in TikTok LIVE source with a replaceable adapter, authenticated connection management, bounded input buffering and retries, and private monitoring. The manager normalizes into `EventEngine.ingest`. Migration `0007_tiktok_connections` keeps owner configuration and lifecycle metadata. Interrupted connections are marked stopped at restart.
+
 ## Stack and verification
 
 Node.js 26, TypeScript, Fastify, Socket.IO, SQLite (`node:sqlite`), Drizzle sqlite-proxy, Zod, Pino, Vitest, npm workspaces. Phase 6 verification passed: `npm run typecheck`, `npm run lint`, `npm run build`, and `npm test` (50 passed, 0 failed). Tests cover deterministic generation, preview without persistence, scenario submission, paced load with intentional duplicates, replay with and without the deduplication horizon, cancellation, bounds, auth, disabled configuration and shutdown recovery.
 
+Phase 7 passed typecheck, lint, build and all 65 tests across seven files. The fixture benchmark processed 2,000 of 2,400 received messages, with 200 duplicates, 200 rejects and no drops. The production-build smoke passed on loopback port 8787 with TikTok outbound access disabled. [Benchmark](PERFORMANCE.md) · [TikTok integration](TIKTOK_INTEGRATION.md)
+
 ## Limitations and pending work
 
-Process counters and Socket.IO notices are observational and reset/no-replay on restart. Command delivery is at-least-once, not exactly-once external execution. The SDK's default memory deduplication is lost after a client restart; games needing cross-restart protection must supply a persistent store. Simulation runs execute in-process rather than from a durable queue, so a run is not resumed after a restart: interrupted rows are marked failed. Simulated gift streaks that are left open remain open until the normal streak timeout finalizes them. No TikTok connector, frontend, public binding, or production deployment exists. Phase 7 requires owner approval.
+Process counters and Socket.IO notices are observational and reset/no-replay on restart. Command delivery is at-least-once, not exactly-once external execution. The SDK's default memory deduplication is lost after a client restart; games needing cross-restart protection must supply a persistent store. Simulation runs execute in-process rather than from a durable queue, so a run is not resumed after a restart: interrupted rows are marked failed. Simulated gift streaks that are left open remain open until the normal streak timeout finalizes them. The unofficial TikTok adapter is disabled by default. Real LIVE transport and upstream replay remain unverified. Phase 8 requires owner approval.
