@@ -21,3 +21,8 @@
 | Single outbox command bus | `action_outbox` remains the only durable payload queue; `command_deliveries` stores only target, attempts and acknowledgement metadata. |
 | Scoped game credentials | Random 256-bit bearer credentials are SHA-256 hashed at rest, session-bound, expiring and revocable; games never receive the owner token. |
 | At-least-once execution acknowledgement | `accepted` records receipt, while `completed` is only recorded after the game handler reports success. Stable command IDs/idempotency keys survive retry and restart. |
+| Simulator as an orchestration layer | Phase 6 submits only through `EventEngine.ingest`, so simulated traffic cannot diverge from real traffic semantics. No direct table writes, no synthetic bypass, no second queue. |
+| Metadata-only simulation runs | `simulation_runs` stores kind, state, counters, timing and the accepted request. Event envelopes and command payloads are never copied, keeping `events` and `action_outbox` the single sources of truth. |
+| Deterministic seeded generation | A mulberry32 seed makes previews match runs and makes load tests reproducible; no `Math.random` in the simulator. |
+| One active run per process | Prevents self-inflicted admission pressure and keeps counters interpretable. Extra starts return `409`. |
+| Bounded simulation with backpressure | Queue-headroom waiting plus explicit event and rate limits turn overload into an explicit `400` instead of an uninterpretable flood of `503`. |

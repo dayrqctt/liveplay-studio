@@ -6,6 +6,8 @@ import { GameCredentialRepository } from './modules/games/credentials.js';
 import { CommandBus, RoutedActionDispatcher } from './modules/commands/bus.js';
 import { MockGameAdapter } from './modules/triggers/adapter.js';
 import { gameRoutes } from './routes/games.js';
+import { simulatorRoutes } from './routes/simulator.js';
+import { SimulatorRunner } from './modules/simulator/runner.js';
 import { triggerRoutes } from './routes/triggers.js';
 import { eventRoutes } from './routes/events.js';
 import { MonitorNotice } from '@liveplay/shared-protocol';
@@ -69,11 +71,13 @@ export async function buildApp(config: AppConfig): Promise<FastifyInstance> {
   const engine = new EventEngine(database.client, config, () => logger.error('Event worker or observer failure'));
   const triggers = new TriggerEngine(database.client, config, (notice) => engine.bus.publish(notice), new RoutedActionDispatcher(commands, new MockGameAdapter()));
   engine.setTrigger(triggers);
+  const simulator = new SimulatorRunner(database.client, config, engine);
   app.decorate('events', engine);
   app.decorate('triggers', triggers);
   app.decorate('games', games);
   app.decorate('gameCredentials', credentials);
   app.decorate('commands', commands);
+  app.decorate('simulator', simulator);
 
   registerRoutes(app, config, metrics, database.client, startedAt);
   app.addHook('onResponse', async (request, reply) => {
@@ -106,6 +110,7 @@ export async function buildApp(config: AppConfig): Promise<FastifyInstance> {
   await app.register(async (scope) => eventRoutes(scope, config), { prefix: '/api/v1' });
   await app.register(async (scope) => triggerRoutes(scope, config), { prefix: '/api/v1' });
   await app.register(async (scope) => gameRoutes(scope, config), { prefix: '/api/v1' });
+  await app.register(async (scope) => simulatorRoutes(scope, config), { prefix: '/api/v1' });
   app.addHook('onClose', async () => {
     database.close();
     logger.info('Database closed');
@@ -121,6 +126,7 @@ export async function buildApp(config: AppConfig): Promise<FastifyInstance> {
     io.to('event-monitors').emit(notice.type, notice);
   });
   app.addHook('preClose', async () => {
+    await simulator.close();
     await engine.close();
     io.disconnectSockets(true);
   });
@@ -138,6 +144,7 @@ declare module 'fastify' {
     games: GameRepository;
     gameCredentials: GameCredentialRepository;
     commands: CommandBus;
+    simulator: SimulatorRunner;
     gameGateway: GameGateway;
     io: import('socket.io').Server;
   }

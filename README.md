@@ -1,6 +1,6 @@
 # LivePlay Studio
 
-Personal-use modular monolith for turning future live interaction events into game actions. This repository implements **Phases 1–5**: a backend foundation, Event/Trigger engines, Game Management, durable command delivery, an authenticated game gateway, and a reusable TypeScript Game SDK. It does not connect to TikTok LIVE or deploy a production game.
+Personal-use modular monolith for turning future live interaction events into game actions. This repository implements **Phases 1–6**: a backend foundation, Event/Trigger engines, Game Management, durable command delivery, an authenticated game gateway, and a reusable TypeScript Game SDK. It does not connect to TikTok LIVE or deploy a production game.
 
 ## Quick start
 
@@ -29,6 +29,10 @@ Authenticated sources submit normalized gifts, likes, comments and stream activi
 ## Trigger Engine
 
 Authenticated owners configure typed rules at `/api/v1/triggers`. Event processing atomically records rule consumption, cooldown/counter state, and versioned action commands in the transactional outbox. The included adapter is a deterministic mock only. See [Trigger Engine](docs/TRIGGER_ENGINE.md) and [Action Outbox](docs/ACTION_OUTBOX.md).
+
+## Event Simulator
+
+Owners can drive deterministic synthetic interactions (gifts, likes, comments, follows, shares, joins, subscribes), replay stored events, and run bounded load tests through `/api/v1/simulator`. The simulator submits through the ordinary ingestion path, keeps its own bounded run metadata, and never bypasses deduplication, the outbox or queue limits. See [Simulator](docs/SIMULATOR.md) and [API](docs/API.md).
 
 ## Game Management and command delivery
 

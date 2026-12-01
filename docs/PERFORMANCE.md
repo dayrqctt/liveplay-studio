@@ -23,3 +23,15 @@ Measured on the same VPS on 2026-12-01 with `npm run build && node scripts/comma
 | 100 | 46.52 | 300/300 | 10.99 | 13.25 | 0 / 0 / 0 | 193.4 | 26.9 |
 
 The command benchmark intentionally uses sequential authenticated Fastify injection, so it is a bounded integration measurement rather than a maximum network-throughput claim. The 100/s offered rate was generator-limited. No retry, terminal failure, or queue backlog occurred in these runs.
+
+## Phase 6 simulator benchmark
+
+Measured on the same VPS on 2026-12-01 with `npm run build && nice -n 10 node scripts/simulator-load.mjs`. Every stage started a `load` run through the authenticated simulator API against its own isolated temporary WAL database, then waited for the queue and outbox to drain. Mix was gifts 20 / likes 30 / comments 20 / follows 10 / shares 10 / joins 5 / subscribes 5 over four synthetic streams, with every tenth submission repeating the previous event. No trigger rule was installed, so the run measures simulator and engine cost only; Phase 3 and Phase 5 measurements cover rule and command cost.
+
+| Offered/s | Duration (s) | Submitted | Accepted | Duplicates | Rejected | Simulator rate (events/s) | Processed/s | Latency mean / max (ms) | Peak queue depth | RSS delta (MiB) | CPU (% one core) |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 10 | 3 | 30 | 27 | 3 | 0 | 10.15 | 9.13 | 5.85 / 9 | 1 | 4.5 | 5.5 |
+| 50 | 3 | 150 | 135 | 15 | 0 | 50.08 | 54.08 | 5.40 / 9 | 1 | 12.8 | 12.5 |
+| 100 | 3 | 300 | 270 | 30 | 0 | 99.40 | 143.13 | 5.44 / 28 | 3 | 9.1 | 20.3 |
+
+Every run completed with zero rejected and zero failed submissions, and every queue drained. Processed/s for the 100/s stage exceeds the offered rate because it averages over the whole stage including the drain, and because earlier stages' final events were still being processed. Latency is server receipt to processing commit. These are short, paced, in-process injection bursts with a file-backed database; they exclude network transport, real adapters, gift-heavy streams and long retention cost. Run `node scripts/simulator-load.mjs` to reproduce.

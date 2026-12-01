@@ -77,4 +77,22 @@ All HTTP endpoints below require owner bearer authentication. A targeted trigger
 | GET `/api/v1/commands/deliveries` | Durable delivery history; filters `limit`, `status`. |
 | GET `/api/v1/commands/metrics` | Connected clients, pending, acknowledgements, failures, retries, expiry, reconnects and average latency. |
 
+## Event simulator
+
+All simulator endpoints require the owner bearer token. They are orchestration only and submit through the ordinary ingestion path. See [SIMULATOR.md](SIMULATOR.md).
+
+| Method and path | Result |
+| --- | --- |
+| GET `/api/v1/simulator/config` | Current bounded limits and whether a run is active. `409` when `SIMULATOR_ENABLED=false`. |
+| POST `/api/v1/simulator/preview` | `{request, limit}`; returns `{kind, total, sample, truncated}` without submitting anything. |
+| POST `/api/v1/simulator/runs` | Starts `{kind:"scenario"\|"load"\|"replay", ...}` (202). `400` above bounds, `409` when a run is already active. |
+| POST `/api/v1/simulator/scenarios` | Same as `/runs` with `kind` forced to `scenario`. |
+| POST `/api/v1/simulator/load` | Same as `/runs` with `kind` forced to `load`; 10 requests/minute. |
+| POST `/api/v1/simulator/replay` | Same as `/runs` with `kind` forced to `replay`; 10 requests/minute. |
+| GET `/api/v1/simulator/runs` | `{items, nextBefore, running}` newest first. |
+| GET `/api/v1/simulator/runs/:runId` | Durable run counters, timing and bounded error. `404` when unknown. |
+| POST `/api/v1/simulator/runs/:runId/cancel` | Requests cancellation of the active run and returns its current state. |
+
+Run states are `queued`, `running`, `completed`, `failed` and `cancelled`. Counters are orchestration facts only: engine truth stays in `/events` and `/commands`.
+
 Games use Socket.IO namespace `/game` on the existing loopback server, with `auth.credential` and `auth.handshake` (`protocolVersion`, `gameId`, `sessionId`, `gameVersion`, client identification). They receive `game:command`, emit `game:command-ack` (`accepted`, `completed`, or `failed`), and may emit `game:heartbeat`. `completed` is the execution acknowledgement; `accepted` is not delivery success. Duplicate command IDs and acknowledgements are safe. See [GAME_SDK.md](GAME_SDK.md).
