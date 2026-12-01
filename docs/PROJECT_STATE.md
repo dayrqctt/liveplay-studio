@@ -10,6 +10,8 @@
 - Phase 6 — Event Simulator: complete (`90a7b07`).
 - Phase 7 — TikTok LIVE Integration: implemented and verified locally with fixtures.
 
+- Phase 8 — Production deployment preparation: complete. Installation and activation await separate approval.
+
 ## Current implementation
 
 The loopback-only backend accepts authenticated normalized events. SQLite persists admission, event ordering, gift streaks, trigger rules, processing consumption, thresholds/cooldowns, action outbox state, game metadata/sessions/players, hashed scoped credentials, command delivery metadata, and simulation run metadata. Targeted actions move from the existing outbox through a private authenticated game Socket.IO namespace to the reusable TypeScript SDK; untargeted legacy rules retain the mock adapter.
@@ -24,6 +26,8 @@ Node.js 26, TypeScript, Fastify, Socket.IO, SQLite (`node:sqlite`), Drizzle sqli
 
 Phase 7 passed typecheck, lint, build and all 65 tests across seven files. The fixture benchmark processed 2,000 of 2,400 received messages, with 200 duplicates, 200 rejects and no drops. The production-build smoke passed on loopback port 8787 with TikTok outbound access disabled. [Benchmark](PERFORMANCE.md) · [TikTok integration](TIKTOK_INTEGRATION.md)
 
+Phase 8 verified the unit template with `systemd-analyze verify` (the host reported warnings for unrelated installed units), plus a disk-backed loopback production smoke before and after a WAL-safe snapshot/restore. The restore preserved the committed fixture and all seven migrations. Typecheck, lint, build and all 65 tests passed at the Phase 7 checkpoint.
+
 ## Limitations and pending work
 
-Process counters and Socket.IO notices are observational and reset/no-replay on restart. Command delivery is at-least-once, not exactly-once external execution. The SDK's default memory deduplication is lost after a client restart; games needing cross-restart protection must supply a persistent store. Simulation runs execute in-process rather than from a durable queue, so a run is not resumed after a restart: interrupted rows are marked failed. Simulated gift streaks that are left open remain open until the normal streak timeout finalizes them. The unofficial TikTok adapter is disabled by default. Real LIVE transport and upstream replay remain unverified. Phase 8 requires owner approval.
+Process counters and Socket.IO notices are observational and reset/no-replay on restart. Command delivery is at-least-once, not exactly-once external execution. The SDK's default memory deduplication is lost after a client restart; games needing cross-restart protection must supply a persistent store. Simulation runs execute in-process rather than from a durable queue, so a run is not resumed after a restart: interrupted rows are marked failed. Simulated gift streaks that are left open remain open until the normal streak timeout finalizes them. The unofficial TikTok adapter is disabled by default. Real LIVE transport and upstream replay remain unverified. Installed-service operation and sustained production load remain outstanding.

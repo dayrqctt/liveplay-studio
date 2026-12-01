@@ -12,6 +12,8 @@ Read `AGENTS.md`, `PROJECT_STATE.md`, this file, the README and the roadmap, the
 
 Run `npm run typecheck`, `npm run lint`, `npm run build`, and `npm test` for application changes. The final suite passed all 65 tests. The TikTok tests cover mapping, lifecycle, backpressure, protected API and monitor access, migration and end-to-end mock delivery to the Game SDK. Use `node scripts/tiktok-benchmark.mjs` after building for the bounded fixture check. The production-build smoke used loopback port 8787 and in-memory SQLite. Real LIVE testing awaits an authorized stream supplied by the owner.
 
-## Phase boundary
+## Phase 8 and next work
 
-Phase 8 concerns production deployment, secure connectivity, backups and recovery. It requires owner approval. Keep the loopback-only and VPS service restrictions.
+Phase 8 prepared the unit template, loopback runbook and online snapshot tool. The isolated disk-backed smoke and restore passed on the VPS. Read [Deployment](DEPLOYMENT.md) before any rollout. Installation and remote exposure require separate owner approval.
+
+Continue with the Phase 9 control dashboard using existing authenticated APIs. The real TikTok LIVE smoke remains outstanding.

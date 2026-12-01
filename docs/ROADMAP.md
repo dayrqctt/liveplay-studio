@@ -7,8 +7,8 @@
 - **Phase 5 — Command Bus and Game SDK (implemented):** routing, acknowledgments, retries, reconnects, and integration SDK.
 - **Phase 6 — Event Simulator (implemented):** deterministic simulated gifts/likes/comments/follows/shares, stored-event replay, bounded load generation, run metadata and cancellation.
 - **Phase 7 — TikTok LIVE Integration (implemented):** connector adapter, lifecycle/reconnect/error handling, normalization, compliance, and connector limitations.
-- **Phase 8 — Production Deployment:** systemd, secure remote connectivity, Nginx only with approval, backup/recovery, audit, and tuning.
+- **Phase 8 — Production Deployment Preparation (complete):** unit template, loopback verification, and verified SQLite backup/recovery. Activation and exposure require separate approval.
 - **Phase 9 — Frontend and Control Dashboard.**
 - **Phase 10 — Interactive Game Development.**
 
-Phase 7 is complete after local fixture and production-build verification. Phase 8 requires owner approval.
+Phase 7 was verified with fixtures and a production build. Real TikTok LIVE verification remains pending.

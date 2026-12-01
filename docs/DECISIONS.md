@@ -29,3 +29,4 @@
 | Replaceable TikTok adapter | Keep the optional unofficial Webcast dependency behind a small source interface. Use one public lookup and stop on access restrictions. |
 | Single admission pipeline | The bounded ingress FIFO retries only temporary queue pressure. SQLite admission, deduplication, gift accounting and the outbox remain in the existing modules. |
 | Explicit connection recovery | Retry budgets apply per manual session. A restart marks interrupted rows stopped and leaves new outbound connections to the owner. |
+| Deployment preparation stays in the repository | Reviewable systemd and recovery artifacts come before host activation. SQLite online backup captures committed WAL contents and publishes a verified snapshot to a fresh path. |
