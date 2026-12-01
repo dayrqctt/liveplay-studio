@@ -13,6 +13,7 @@ import type { ConnectorFactory } from './modules/tiktok/connector.js';
 import { simulatorRoutes } from './routes/simulator.js';
 import { SimulatorRunner } from './modules/simulator/runner.js';
 import { triggerRoutes } from './routes/triggers.js';
+import { registerStudioAssets } from './routes/studio.js';
 import { eventRoutes } from './routes/events.js';
 import { MonitorNotice } from '@liveplay/shared-protocol';
 import Fastify, { type FastifyInstance } from 'fastify';
@@ -90,6 +91,7 @@ export async function buildApp(
   app.decorate('simulator', simulator);
 
   registerRoutes(app, config, metrics, database.client, startedAt);
+  registerStudioAssets(app);
   app.addHook('onResponse', async (request, reply) => {
     metrics.record(reply.statusCode);
   });

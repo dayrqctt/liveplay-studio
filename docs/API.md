@@ -114,3 +114,7 @@ Owner bearer authentication applies to every operation. IDs are UUIDs. The creat
 The connection view includes `id`, `username`, `state`, `roomId`, `streamState`, `lastError`, `reconnectAttempts`, `createdAt` and `updatedAt`. Invalid input returns `400`, unknown IDs return `404`, and disabled, duplicate, capacity or active-delete conflicts return `409`.
 
 The existing authenticated `events:subscribe` monitor additionally emits `connector.state` with stream state and reconnect count, `connector.metrics` with counters and queue depth, and `connector.error` with a sanitized code. Metrics are coalesced and emitted when a connection stops. [TikTok integration and troubleshooting](TIKTOK_INTEGRATION.md)
+
+## Operator dashboard
+
+`GET /studio` serves the local dashboard shell. Its HTML, script and stylesheet are public on the loopback listener and carry no owner data. All operational data and mutations use the same authenticated `/api/v1` routes above. The dashboard shows the most recent 25 entries for paginated views and refreshes on demand.

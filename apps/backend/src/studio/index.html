@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LivePlay Studio</title>
+    <link rel="stylesheet" href="/studio/studio.css" />
+    <script type="module" src="/studio/studio.js"></script>
+  </head>
+  <body>
+    <header class="masthead">
+      <a class="wordmark" href="/studio"><span aria-hidden="true"></span>LivePlay Studio</a>
+      <button id="lock" type="button" hidden>Lock dashboard</button>
+    </header>
+    <main>
+      <section id="access" class="access" aria-labelledby="access-title">
+        <h1 id="access-title">Operator dashboard</h1>
+        <p>Enter your owner API token to monitor and control this studio.</p>
+        <form id="unlock">
+          <label for="token">Owner API token</label>
+          <input id="token" type="password" required autocomplete="off" spellcheck="false" />
+          <button class="primary">Unlock dashboard</button>
+        </form>
+      </section>
+      <nav id="navigation" aria-label="Studio controls" hidden>
+        <button type="button" data-panel="overview" aria-current="page">Overview</button>
+        <button type="button" data-panel="events">Events</button>
+        <button type="button" data-panel="triggers">Triggers</button>
+        <button type="button" data-panel="sessions">Game sessions</button>
+        <button type="button" data-panel="simulator">Simulator</button>
+        <button type="button" data-panel="tiktok">TikTok LIVE</button>
+      </nav>
+      <p id="feedback" role="status"></p>
+      <section id="workspace" aria-labelledby="panel-title" hidden>
+        <div class="panel-header">
+          <div>
+            <h1 id="panel-title" tabindex="-1"></h1>
+            <p id="description"></p>
+          </div>
+          <button type="button" id="refresh">Refresh</button>
+        </div>
+        <form id="scenario" class="inline-form" hidden>
+          <label
+            >Stream ID<input name="streamId" required maxlength="128" value="studio-demo"
+          /></label>
+          <label
+            >Events<input name="events" type="number" min="1" max="5000" value="30" required
+          /></label>
+          <button name="mode" value="preview">Preview</button>
+          <button class="primary" name="mode" value="start">Run simulated events</button>
+        </form>
+        <form id="tiktok-form" class="inline-form" hidden>
+          <label
+            >TikTok username<input
+              name="username"
+              required
+              maxlength="25"
+              pattern="@?[a-zA-Z0-9_][a-zA-Z0-9_.]{0,23}"
+              placeholder="@username"
+              autocapitalize="none"
+          /></label>
+          <button class="primary">Add connection</button>
+        </form>
+        <div id="result" aria-busy="false"></div>
+      </section>
+    </main>
+  </body>
+</html>

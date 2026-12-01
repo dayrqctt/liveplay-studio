@@ -16,4 +16,4 @@ Run `npm run typecheck`, `npm run lint`, `npm run build`, and `npm test` for app
 
 Phase 8 prepared the unit template, loopback runbook and online snapshot tool. The isolated disk-backed smoke and restore passed on the VPS. Read [Deployment](DEPLOYMENT.md) before any rollout. Installation and remote exposure require separate owner approval.
 
-Continue with the Phase 9 control dashboard using existing authenticated APIs. The real TikTok LIVE smoke remains outstanding.
+Phase 9 added the operator dashboard at `/studio`. Start with `/studio` and the owner token. Chromium tested the workflow against isolated fixture data. Phase 10 adds an interactive game through the existing game SDK and command pipeline. The real TikTok LIVE smoke remains outstanding.

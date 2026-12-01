@@ -29,3 +29,7 @@ The private `/game` namespace authenticates a hashed, session-scoped credential 
 The replaceable adapter implements `LiveConnector`. The manager owns one lifecycle, retry budget and FIFO per registered connection. It emits only validated protocol-shaped input into `EventEngine.ingest`. The Event Engine retains admission, stream partition ordering, durable deduplication and gift accounting. Existing trigger evaluation, transactional outbox and command routing deliver actions to the Game SDK.
 
 Migration `0007_tiktok_connections` adds configuration and safe lifecycle metadata. The connection manager reconciles stale states on startup and closes upstream connections before the Event Engine and SQLite shut down. It publishes process-local notifications through the existing EventBus to the private Socket.IO monitor. [TikTok operation and limitations](TIKTOK_INTEGRATION.md)
+
+## Operator dashboard
+
+Fastify serves a fixed set of same-origin assets at `/studio`. The shell uses existing HTTPS-compatible REST contracts and page-memory bearer authentication, with no new API, database schema, listener or browser storage. The browser renders untrusted values as text. The dashboard serves from the checked-out application distribution, which includes the static HTML and CSS sources alongside the compiled backend.

@@ -1,6 +1,6 @@
 # LivePlay Studio
 
-Personal-use modular monolith for turning future live interaction events into game actions. This repository implements **Phases 1–7**: a backend foundation, Event/Trigger engines, Game Management, durable command delivery, an authenticated game gateway, and a reusable TypeScript Game SDK, and an optional TikTok LIVE source adapter.
+Personal-use modular monolith for turning future live interaction events into game actions. This repository implements **Phases 1–9**: a backend foundation, Event/Trigger engines, Game Management, durable command delivery, an authenticated game gateway, and a reusable TypeScript Game SDK, and an optional TikTok LIVE source adapter.
 
 ## Quick start
 
@@ -41,3 +41,7 @@ Authenticated owners register declarative game metadata/capabilities, manage iso
 ## TikTok LIVE
 
 Phase 7 adds an opt-in, read-only connector for authorized public LIVE streams. The integration uses the same event and command pipeline as the simulator. The deterministic test suite uses a mock connector. [Setup, permissions and troubleshooting](docs/TIKTOK_INTEGRATION.md)
+
+## Operator dashboard
+
+Open `/studio` on the loopback backend. Unlock with the configured owner API token to inspect backend readiness, event history, and game sessions, toggle existing rules, run a synthetic scenario, or manage an authorized TikTok connection. The dashboard keeps the token in tab memory and clears it on lock or reload.
