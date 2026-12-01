@@ -40,6 +40,8 @@ Phase 9 passed typecheck, lint, build and all 65 tests. A headless Chromium smok
 
 Phase 10 passed typecheck, lint, build and all 68 tests. Headless Chromium verified keyboard play, setup reuse, scoped audience connection, a simulated like changing score, a deduplicated gift queuing a bonus, both completed command acknowledgements, disconnect, and solo reload.
 
+Euler hosted WebSocket and room-scoped audience lane commands are available as an opt-in follow-up. Local fixtures exercise the provider-to-game path. A real provider test requires an authorized Euler API key and an active stream.
+
 ## Limitations and pending work
 
 Process counters and Socket.IO notices are observational and reset/no-replay on restart. Command delivery is at-least-once, not exactly-once external execution. The SDK's default memory deduplication is lost after a client restart; games needing cross-restart protection must supply a persistent store. Simulation runs execute in-process rather than from a durable queue, so a run is not resumed after a restart: interrupted rows are marked failed. Simulated gift streaks that are left open remain open until the normal streak timeout finalizes them. The unofficial TikTok adapter is disabled by default. Real LIVE transport and upstream replay remain unverified. Installed-service operation and sustained production load remain outstanding.

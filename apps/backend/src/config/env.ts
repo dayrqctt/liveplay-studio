@@ -24,7 +24,11 @@ const envSchema = z.object({
   GAME_ACK_TIMEOUT_MS: z.coerce.number().int().min(100).max(60000).default(3000),
   GAME_MAX_CONNECTIONS: z.coerce.number().int().min(1).max(100).default(16),
   GAME_MAX_BYTES: z.coerce.number().int().min(1024).max(65536).default(16384),
-  TIKTOK_ENABLED: z.enum(['true', 'false']).default('false').transform((v) => v === 'true'),
+  TIKTOK_PROVIDER: z.enum(['direct', 'euler']).default('direct'),
+  TIKTOK_ENABLED: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((v) => v === 'true'),
   TIKTOK_MAX_CONNECTIONS: z.coerce.number().int().min(1).max(16).default(4),
   TIKTOK_MAX_RETRIES: z.coerce.number().int().min(0).max(10).default(3),
   TIKTOK_RETRY_BASE_MS: z.coerce.number().int().min(1000).max(120000).default(2000),
@@ -51,6 +55,13 @@ export function loadConfig(input: NodeJS.ProcessEnv = process.env): AppConfig {
       `Invalid environment configuration: ${parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ')}`,
     );
   const value = parsed.data;
+  if (
+    value.TIKTOK_ENABLED &&
+    value.TIKTOK_PROVIDER === 'euler' &&
+    !value.TIKTOK_EULER_API_KEY?.trim()
+  ) {
+    throw new Error('TIKTOK_EULER_API_KEY is required when the Euler provider is enabled');
+  }
   let token = value.API_TOKEN;
   if (!token && value.NODE_ENV === 'production')
     throw new Error('API_TOKEN is required in production');

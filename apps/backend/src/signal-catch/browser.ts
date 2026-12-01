@@ -4,6 +4,7 @@ import {
   advanceRound,
   catchSignal,
   lanes,
+  queueAudienceLane,
   queueBonus,
   startRound,
   targetProgress,
@@ -36,6 +37,11 @@ const lanesButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[d
 const sessionId = z.uuid();
 const points = z.strictObject({ amount: z.number().int().min(1).max(10) });
 const bonus = z.strictObject({ entityType: z.literal('bonus') });
+const audienceLane = z.strictObject({
+  name: z.literal('select_lane'),
+  lane: z.enum(['left', 'center', 'right']),
+});
+const laneByName = { left: 0, center: 1, right: 2 } as const;
 let round: Round | undefined;
 let client: LivePlayGameClient | undefined;
 let announcedDrop: number | undefined;
@@ -163,6 +169,13 @@ form.addEventListener('submit', (event) => {
     const now = performance.now();
     if (!queueBonus(activeRound(now), now)) throw new Error('No space for another bonus signal');
     write(gameState, 'Audience queued a bonus signal.');
+  });
+  connectedClient.onCommand('custom_game_event', audienceLane, ({ lane }) => {
+    const now = performance.now();
+    if (!queueAudienceLane(activeRound(now), laneByName[lane], now)) {
+      throw new Error('The next signal has no available lane choice');
+    }
+    write(gameState, 'Audience chose ' + lanes[laneByName[lane]] + ' for the next signal.');
   });
   client = connectedClient;
   form.hidden = true;

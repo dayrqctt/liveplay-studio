@@ -292,7 +292,14 @@ async function loadPanel(selected: Panel): Promise<void> {
         const action = inactive ? 'Connect' : 'Disconnect';
         return {
           title: '@' + label(item['username']),
-          summary: [item['state'], item['lastError']].filter(Boolean).map(label).join(' · '),
+          summary: [
+            item['state'],
+            item['roomId'] ? 'Room ' + label(item['roomId']) : null,
+            item['lastError'],
+          ]
+            .filter(Boolean)
+            .map(label)
+            .join(' · '),
           actions: [
             {
               label: action,

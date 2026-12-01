@@ -29,3 +29,5 @@ Test the Euler hosted event WebSocket first if a managed provider is acceptable.
 After chat receipt is verified, route allowlisted `left`, `center`, and `right` words through the existing ingestion, trigger and game SDK flow. Add an explicit lane command to Signal Catch and acknowledge success only when the game applies it. Queue the selection for the next drop or give the audience a voting window so a command does not need to arrive during the player's short catch window. Keep provider credentials server-side. Verify one fresh comment changes the lane once and a duplicate does not repeat the move.
 
 No candidate has been tested end-to-end against the owner's real stream. No provider account, extension, network exposure or VPS service change was made during the research.
+
+The follow-up implements the opt-in hosted provider and room-scoped Signal Catch commands. See [TikTok integration](TIKTOK_INTEGRATION.md#hosted-euler-event-source) for configuration. Provider fixtures cover the command path; real Euler authentication and viewer event delivery remain unverified.

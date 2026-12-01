@@ -8,6 +8,7 @@ import { MockGameAdapter } from './modules/triggers/adapter.js';
 import { gameRoutes } from './routes/games.js';
 import { tiktokRoutes } from './routes/tiktok.js';
 import { TikTokConnectionManager } from './modules/tiktok/manager.js';
+import { EulerHostedConnector } from './modules/tiktok/euler-hosted.js';
 import { TikTokConnector } from './modules/tiktok/tiktok.js';
 import type { ConnectorFactory } from './modules/tiktok/connector.js';
 import { simulatorRoutes } from './routes/simulator.js';
@@ -32,7 +33,10 @@ import { GameGateway } from './realtime/game-gateway.js';
 
 export async function buildApp(
   config: AppConfig,
-  tiktokFactory: ConnectorFactory = () => new TikTokConnector(config.TIKTOK_EULER_API_KEY),
+  tiktokFactory: ConnectorFactory = () =>
+    config.TIKTOK_PROVIDER === 'euler'
+      ? new EulerHostedConnector(config.TIKTOK_EULER_API_KEY?.trim())
+      : new TikTokConnector(config.TIKTOK_EULER_API_KEY),
 ): Promise<FastifyInstance> {
   const logger = createLogger(config);
   const app = Fastify({

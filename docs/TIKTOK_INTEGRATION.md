@@ -8,6 +8,14 @@ The optional Node.js adapter pins `tiktok-live-connector` 2.5.0, an unofficial p
 
 The adapter reads the public TikTok LIVE page via one fixed lookup and opens a read-only public Webcast session using the library's fixed Euler signer. Euler receives the room identifier and request metadata. No TikTok account cookies, credentials, OAuth tokens, mobile authentication, browser automation, CAPTCHA solving, fallback discovery, or arbitrary endpoint configuration is used. A platform rejection or unsupported page stops the attempt. Use it only with streams you own or have explicit permission to test and where the platform and provider permit the access. A stream owner's permission does not grant TikTok partner access. Public page markup, Webcast messages, regional restrictions and signer availability can change independently.
 
+## Hosted Euler event source
+
+Set `TIKTOK_PROVIDER=euler`, `TIKTOK_ENABLED=true`, and `TIKTOK_EULER_API_KEY` in the private environment of a loopback test instance. Use an Euler key authorized for the hosted WebSocket. Store it as a server secret and keep it out of the browser, logs and Git. The default provider is `direct`.
+
+The hosted adapter connects outbound to Euler's managed WebSocket. It waits for the provider's room information, preserves upstream room and message IDs, skips the readiness batch and uses the same normalization, deduplication and dispatch as the direct connector. The selected provider never switches automatically. Euler receives the configured handle and processes the stream's events. [Euler backend WebSocket reference](https://www.eulerstream.com/docs/api/websockets)
+
+Open the dashboard's **TikTok LIVE** panel, add an authorized handle and select **Connect**. Refresh to see the status and copy the numeric room ID displayed on a connected row. Use that room ID when setting up [Signal Catch](SIGNAL_CATCH.md). Hosted LIVE transport has been exercised with local provider fixtures. A real creator session still requires testing with an authorized key.
+
 ## Connect an authorized stream
 
 1. Verify applicable platform and provider permissions, then start the authorized account's public LIVE from TikTok.

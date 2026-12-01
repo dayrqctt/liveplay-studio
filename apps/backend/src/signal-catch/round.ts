@@ -14,6 +14,7 @@ export type Round = {
   nextDropAt: number;
   dropIndex: number;
   bonusQueue: number;
+  nextAudienceLane: Lane | null;
   target: Target | null;
 };
 
@@ -25,6 +26,7 @@ export function startRound(now: number): Round {
     nextDropAt: now,
     dropIndex: 0,
     bonusQueue: 0,
+    nextAudienceLane: null,
     target: null,
   };
 }
@@ -44,7 +46,8 @@ export function advanceRound(round: Round, now: number): void {
     if (round.target) round.misses++;
     const bonus = round.bonusQueue > 0;
     if (bonus) round.bonusQueue--;
-    const lane = laneSequence[round.dropIndex % laneSequence.length] ?? 1;
+    const lane = round.nextAudienceLane ?? laneSequence[round.dropIndex % laneSequence.length] ?? 1;
+    round.nextAudienceLane = null;
     round.target = { lane, bonus, startsAt: round.nextDropAt };
     round.dropIndex++;
     round.nextDropAt += intervalMs;
@@ -69,5 +72,13 @@ export function queueBonus(round: Round, now: number): boolean {
   const available = Math.ceil((round.startedAt + roundLengthMs - round.nextDropAt) / intervalMs);
   if (round.bonusQueue >= Math.min(maxQueuedBonuses, available)) return false;
   round.bonusQueue++;
+  return true;
+}
+
+export function queueAudienceLane(round: Round, lane: Lane, now: number): boolean {
+  advanceRound(round, now);
+  if (round.nextDropAt >= round.startedAt + roundLengthMs || round.nextAudienceLane !== null)
+    return false;
+  round.nextAudienceLane = lane;
   return true;
 }
