@@ -12,3 +12,6 @@
 | Gift streak semantics | Store the maximum cumulative count, emit positive deltas, and retain closed streak tombstones through the deduplication horizon. |
 | Single-owner security boundary | Bind only to `127.0.0.1`; bearer authentication protects REST and Socket.IO; payload persistence is minimized and logs redact credentials. |
 | Phase 3 durable delivery | EventBus/Socket.IO are not durable consumers. Reliable action dispatch must add a persistent consumer position or transactional outbox before publication. |
+| Trigger ledger and outbox | Rule consumption, counters, cooldowns, and commands are committed in the Event Engine transaction; a separate persistent outbox provides recovery and at-least-once dispatch. |
+| Declarative rules | Conditions and action parameters are typed, field-allowlisted schemas. No user-supplied executable expression crosses the administration boundary. |
+| Mock adapter first | Phase 3 validates command lifecycle without pretending to execute a game. A future adapter must honor action idempotency keys. |

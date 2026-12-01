@@ -91,4 +91,25 @@ export const MonitorNotice = z.discriminatedUnion('type', [
     type: z.literal('queue.status'),
     depth: z.int().nonnegative(),
   }),
+  z.strictObject({
+    protocolVersion: z.literal('1.0.0'),
+    type: z.enum(['trigger.matched', 'trigger.skipped']),
+    eventId: z.uuid(),
+    ruleId: z.uuid(),
+    ruleRevision: z.int().positive(),
+    reason: z.enum(['condition', 'cooldown', 'threshold']).optional(),
+  }),
+  z.strictObject({
+    protocolVersion: z.literal('1.0.0'),
+    type: z.literal('action.queued'),
+    actionId: z.uuid(),
+    eventId: z.uuid(),
+    ruleId: z.uuid(),
+  }),
+  z.strictObject({
+    protocolVersion: z.literal('1.0.0'),
+    type: z.enum(['action.delivered', 'action.failed']),
+    actionId: z.uuid(),
+    terminal: z.boolean().optional(),
+  }),
 ]);

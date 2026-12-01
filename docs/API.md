@@ -26,3 +26,21 @@ All five endpoints use the owner bearer token. Time filters apply to server rece
 | GET /api/v1/events/queue/status | Pending depth including active jobs, active workers, worker and capacity limits. |
 
 Ingest permits 6000 requests per minute per client. Inspect `/docs/json` with DOCS_ENABLED=true on loopback. See [source message examples and Socket.IO subscription](EVENT_PROTOCOL.md).
+
+## Trigger and action endpoints
+
+All endpoints below require the owner bearer token and use strict Zod validation. Rule bodies contain `name`, `eventType`, optional `streamId`, `enabled`, `priority`, declarative `conditions`, `cooldown`, optional `threshold`, and one or more typed actions. Rule deletion archives it.
+
+| Method and path | Result |
+|---|---|
+| GET /api/v1/triggers | Paginated active trigger rules. |
+| POST /api/v1/triggers | Creates a rule (201). |
+| GET/PATCH/DELETE /api/v1/triggers/:id | Retrieves, updates (incrementing revision), or archives a rule. |
+| POST /api/v1/triggers/:id/enable | Sets `{enabled:boolean}`. |
+| POST /api/v1/triggers/dry-run | Evaluates a source event without persistence side effects. |
+| GET /api/v1/actions | Paginated action history; filters: `before`, `status`, `eventId`. |
+| GET /api/v1/actions/:actionId | Retrieves action command and lifecycle state. |
+| POST /api/v1/actions/:actionId/retry | Requeues a terminal failed action (202), otherwise 409. |
+| GET /api/v1/triggers/metrics | Trigger evaluation and outbox metrics. |
+
+Socket.IO subscribers additionally receive `trigger.matched`, `trigger.skipped`, `action.queued`, `action.delivered`, and `action.failed`. They are monitoring projections only; query the authenticated API for durable state.

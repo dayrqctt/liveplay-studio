@@ -2,7 +2,7 @@
 
 - **Phase 1 — Backend Foundation (complete):** validated config, HTTP/realtime foundation, SQLite migrations, auth, shared protocol, docs, and tests.
 - **Phase 2 — Event Engine (implemented):** event normalization, bounded queue, deduplication, event persistence, and gift streak handling.
-- **Phase 3 — Trigger Engine:** gift-to-action mapping, conditional rules, cooldowns, priorities, and dispatch.
+- **Phase 3 — Trigger Engine (implemented):** persisted rules, declarative conditions, cooldowns/counters, typed actions, transactional outbox, mock dispatch, APIs, and monitoring.
 - **Phase 4 — Game Management:** game registry, sessions, players, and capabilities.
 - **Phase 5 — Command Bus and Game SDK:** routing, acknowledgments, retries, reconnects, and integration SDK.
 - **Phase 6 — Event Simulator:** simulated gifts/likes/comments/follows/shares, replay, and load testing.

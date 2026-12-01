@@ -1,5 +1,6 @@
 import type { DatabaseSync, SQLInputValue } from 'node:sqlite';
-import type { NormalizedEvent } from '@liveplay/shared-protocol';
+import type { NormalizedEvent, MonitorNotice } from '@liveplay/shared-protocol';
+import type { z } from 'zod';
 import type { AppConfig } from '../../config/env.js';
 import { EventBus, type GiftResult } from './bus.js';
 import { normalize, IngestError, type SourceAdapter } from './normalize.js';
@@ -45,6 +46,10 @@ export class EventEngine {
     private config: AppConfig,
     private report: () => void,
     private beforeProcess?: (event: NormalizedEvent) => Promise<void>,
+    private trigger?: {
+      consume: (event: NormalizedEvent, gift?: GiftResult, finalizationOnly?: boolean) => Array<z.infer<typeof MonitorNotice>>;
+      close: () => Promise<void>;
+    },
   ) {
     this.bus = new EventBus(report);
     this.timer = setInterval(
@@ -59,6 +64,12 @@ export class EventEngine {
       Math.min(1000, config.STREAK_TIMEOUT_MS),
     ).unref();
     this.schedule();
+  }
+  setTrigger(trigger: {
+    consume: (event: NormalizedEvent, gift?: GiftResult, finalizationOnly?: boolean) => Array<z.infer<typeof MonitorNotice>>;
+    close: () => Promise<void>;
+  }) {
+    this.trigger = trigger;
   }
   private tx<T>(fn: () => T) {
     this.db.exec('BEGIN IMMEDIATE');
@@ -189,16 +200,19 @@ export class EventEngine {
     try {
       e = JSON.parse(row.envelope) as NormalizedEvent;
       await this.beforeProcess?.(e);
-      gift = this.tx(() => {
+      const outcome = this.tx(() => {
         this.expirePartition(e);
         const result = e.eventType === 'gift' ? giftResult(this.db, this.config, e) : undefined;
+        const notices = this.trigger?.consume(e, result) ?? [];
         this.db
           .prepare(
             "UPDATE events SET status='processed',attempts=attempts+1,failure=NULL,result=? WHERE seq=?",
           )
           .run(result ? JSON.stringify(result) : null, row.seq);
-        return result;
+        return { result, notices };
       });
+      gift = outcome.result;
+      for (const notice of outcome.notices) this.bus.publish(notice);
     } catch (error) {
       const failed = row.attempts + 1 >= 3;
       const reason =
@@ -244,6 +258,7 @@ export class EventEngine {
       const expired = this.db
         .prepare('SELECT key,last_id,total FROM gift_streaks WHERE closed=2 LIMIT 128')
         .all();
+      const notices: Array<{ eventId: string; notices: Array<z.infer<typeof MonitorNotice>> }> = [];
       for (const r of expired) {
         this.db
           .prepare(
@@ -251,10 +266,23 @@ export class EventEngine {
           )
           .run(r['last_id']!);
         this.db.prepare('UPDATE gift_streaks SET closed=1 WHERE key=?').run(r['key']!);
+        const row = this.db.prepare('SELECT envelope FROM events WHERE id=?').get(r['last_id']!);
+        if (row) {
+          const event = JSON.parse(String(row['envelope'])) as NormalizedEvent;
+          notices.push({
+            eventId: event.eventId,
+            notices: this.trigger?.consume(
+              event,
+              { delta: 0, total: Number(r['total']), finalized: true, reason: 'timeout' },
+              true,
+            ) ?? [],
+          });
+        }
       }
-      return expired;
+      return { expired, notices };
     });
-    for (const r of rows)
+    for (const item of rows.notices) for (const notice of item.notices) this.bus.publish(notice);
+    for (const r of rows.expired)
       this.bus.publish({
         type: 'gift.finalized',
         eventId: String(r['last_id']),
@@ -334,6 +362,7 @@ export class EventEngine {
     this.closing = true;
     clearInterval(this.timer);
     while (this.active.size) await new Promise((r) => setTimeout(r, 2));
+    await this.trigger?.close();
     this.bus.close();
   }
 }

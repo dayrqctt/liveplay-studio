@@ -4,15 +4,16 @@
 
 - Phase 1 — Backend Foundation: complete (`edd5ce4`).
 - Phase 2 — Event Engine: complete (`11ce737`).
+- Phase 3 — Trigger Engine: complete (checkpoint recorded after this update).
 
 ## Current implementation
 
-The loopback-only backend accepts authenticated, normalized live-interaction events. SQLite persists admission, idempotency keys, queue state, processing history, and gift streak accounting. Workers preserve ordering per source/stream partition; Socket.IO offers authenticated, opt-in monitoring notices. No live-platform connector, game integration, trigger/action dispatch, or frontend exists.
+The loopback-only backend accepts authenticated normalized events. SQLite persists admission, event ordering, gift streaks, trigger rules, processing consumption, thresholds/cooldowns, and action outbox state. Workers preserve ordering per source/stream partition. The default mock adapter deterministically acknowledges typed actions; no real platform or game is connected.
 
 ## Stack and verification
 
-Node.js 26, TypeScript, Fastify, Socket.IO, SQLite (`node:sqlite`), Drizzle sqlite-proxy, Zod, Pino, Vitest, npm workspaces. Baseline verification at the Phase 2 checkpoint passed: `npm run typecheck`, `npm run lint`, `npm run build`, and `npm test` (26 passed, 0 failed).
+Node.js 26, TypeScript, Fastify, Socket.IO, SQLite (`node:sqlite`), Drizzle sqlite-proxy, Zod, Pino, Vitest, npm workspaces. Phase 3 verification passed: `npm run typecheck`, `npm run lint`, `npm run build`, and `npm test` (34 passed, 0 failed). Production-build smoke tests on `127.0.0.1:8787` passed for health/readiness/auth/Socket.IO and Trigger CRUD, ingestion/outbox history, dry-run, and metrics, then stopped cleanly.
 
 ## Limitations and pending work
 
-Process counters are in-memory; Socket.IO notices have no replay guarantee. A post-commit crash can lose an in-process notice. Phase 3 requires owner approval and a durable consumer position or outbox before reliable action dispatch. See `HANDOFF.md` for the approved boundary.
+Process counters and Socket.IO notices are observational and reset/no-replay on restart. The action outbox is at-least-once: an adapter must honor idempotency keys for exactly-once external effects. Phase 4 still requires owner approval.

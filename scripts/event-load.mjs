@@ -18,6 +18,15 @@ for (const target of [10, 50, 100]) {
   const app = await buildApp(c);
   try {
     await app.ready();
+    app.triggers.rules.create({
+      name: 'benchmark-like-action',
+      description: 'Synthetic benchmark rule',
+      enabled: true,
+      priority: 0,
+      eventType: 'like',
+      cooldown: {},
+      actions: [{ actionType: 'add_score', parameters: { amount: 1 } }],
+    });
     const elapsed = [];
     let peakDepth = 0,
       peakRSS = process.memoryUsage().rss;
@@ -64,10 +73,15 @@ for (const target of [10, 50, 100]) {
       if (performance.now() - start > 6500) throw Error('drain deadline');
       await sleep(2);
     }
+    while (app.triggers.stats().outbox.pending || app.triggers.stats().outbox.processing) {
+      if (performance.now() - start > 6500) throw Error('outbox drain deadline');
+      await sleep(2);
+    }
     await sleep(Math.max(0, start + 5000 - performance.now()));
     const seconds = (performance.now() - start) / 1000;
     const usage = process.cpuUsage(cpu),
-      stats = app.events.stats();
+      stats = app.events.stats(),
+      triggers = app.triggers.stats();
     assert.equal(stats.processed, total - total / 10);
     assert.equal(stats.failed, 0);
     assert.equal(stats.duplicates, total / 10);
@@ -87,6 +101,11 @@ for (const target of [10, 50, 100]) {
         p95Ms: elapsed[Math.ceil(elapsed.length * 0.95) - 1],
         maxMs: stats.maxLatencyMs,
         peakDepth,
+        actionsQueued: triggers.queued,
+        actionsDelivered: triggers.delivered,
+        actionsFailed: triggers.failed,
+        actionDuplicates: triggers.duplicates,
+        outboxDepth: triggers.outbox.pending + triggers.outbox.processing,
         startMiB: +(startRSS / 2 ** 20).toFixed(1),
         peakMiB: +(peakRSS / 2 ** 20).toFixed(1),
         cpuPctOneCore: +((usage.user + usage.system) / 10000 / seconds).toFixed(1),

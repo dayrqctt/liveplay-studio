@@ -1,5 +1,7 @@
 import { IngestError } from './modules/events/normalize.js';
 import { EventEngine } from './modules/events/engine.js';
+import { TriggerEngine } from './modules/triggers/engine.js';
+import { triggerRoutes } from './routes/triggers.js';
 import { eventRoutes } from './routes/events.js';
 import { MonitorNotice } from '@liveplay/shared-protocol';
 import Fastify, { type FastifyInstance } from 'fastify';
@@ -58,7 +60,10 @@ export async function buildApp(config: AppConfig): Promise<FastifyInstance> {
   const engine = new EventEngine(database.client, config, () =>
     logger.error('Event worker or observer failure'),
   );
+  const triggers = new TriggerEngine(database.client, config, (notice) => engine.bus.publish(notice));
+  engine.setTrigger(triggers);
   app.decorate('events', engine);
+  app.decorate('triggers', triggers);
 
   registerRoutes(app, config, metrics, database.client, startedAt);
   app.addHook('onResponse', async (request, reply) => {
@@ -89,6 +94,7 @@ export async function buildApp(config: AppConfig): Promise<FastifyInstance> {
       .send({ error: { code: 'NOT_FOUND', message: 'Route not found' }, requestId: request.id });
   });
   await app.register(async (scope) => eventRoutes(scope, config), { prefix: '/api/v1' });
+  await app.register(async (scope) => triggerRoutes(scope, config), { prefix: '/api/v1' });
   app.addHook('onClose', async () => {
     database.close();
     logger.info('Database closed');
@@ -114,6 +120,7 @@ export async function buildApp(config: AppConfig): Promise<FastifyInstance> {
 declare module 'fastify' {
   interface FastifyInstance {
     events: EventEngine;
+    triggers: TriggerEngine;
     io: import('socket.io').Server;
   }
 }

@@ -1,6 +1,6 @@
 # LivePlay Studio
 
-Personal-use modular monolith for turning future live interaction events into game actions. This repository implements **Phases 1 and 2**: a backend foundation and persistent Event Engine with Fastify, Socket.IO, SQLite/Drizzle, Zod, Pino, and a versioned shared protocol. It does not connect to TikTok LIVE or run games.
+Personal-use modular monolith for turning future live interaction events into game actions. This repository implements **Phases 1–3**: a backend foundation, persistent Event Engine, and durable Trigger Engine with Fastify, Socket.IO, SQLite/Drizzle, Zod, Pino, and versioned shared protocols. It does not connect to TikTok LIVE or run games.
 
 ## Quick start
 
@@ -25,3 +25,7 @@ The database uses Node's built-in `node:sqlite` through Drizzle's local sqlite-p
 ## Event Engine
 
 Authenticated sources submit normalized gifts, likes, comments and stream activity to `POST /api/v1/events/ingest`. SQLite stores accepted work before acknowledgment. See [engine operation](docs/EVENT_ENGINE.md), [wire format](docs/EVENT_PROTOCOL.md), [gift counting](docs/GIFT_STREAKS.md) and [load measurements](docs/PERFORMANCE.md).
+
+## Trigger Engine
+
+Authenticated owners configure typed rules at `/api/v1/triggers`. Event processing atomically records rule consumption, cooldown/counter state, and versioned action commands in the transactional outbox. The included adapter is a deterministic mock only. See [Trigger Engine](docs/TRIGGER_ENGINE.md) and [Action Outbox](docs/ACTION_OUTBOX.md).

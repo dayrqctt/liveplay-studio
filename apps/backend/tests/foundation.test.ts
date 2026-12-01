@@ -47,7 +47,7 @@ describe('database foundation', () => {
   it('applies versioned migrations idempotently and enforces foreign keys', async () => {
     const database = await openDatabase(':memory:');
     cleanups.push(async () => database.close());
-    expect(database.client.prepare('SELECT version FROM schema_migrations').all()).toHaveLength(2);
+    expect(database.client.prepare('SELECT version FROM schema_migrations').all()).toHaveLength(3);
     database.client.exec(
       'CREATE TABLE parent (id INTEGER PRIMARY KEY); CREATE TABLE child (parent_id INTEGER REFERENCES parent(id));',
     );
