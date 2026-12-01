@@ -2,6 +2,9 @@ import { IngestError } from './modules/events/normalize.js';
 import { EventEngine } from './modules/events/engine.js';
 import { TriggerEngine } from './modules/triggers/engine.js';
 import { GameRepository } from './modules/games/repository.js';
+import { GameCredentialRepository } from './modules/games/credentials.js';
+import { CommandBus, RoutedActionDispatcher } from './modules/commands/bus.js';
+import { MockGameAdapter } from './modules/triggers/adapter.js';
 import { gameRoutes } from './routes/games.js';
 import { triggerRoutes } from './routes/triggers.js';
 import { eventRoutes } from './routes/events.js';
@@ -18,6 +21,7 @@ import { Metrics } from './core/metrics.js';
 import { openDatabase } from './database/database.js';
 import { registerRoutes } from './routes/register.js';
 import { createRealtimeServer } from './realtime/socket.js';
+import { GameGateway } from './realtime/game-gateway.js';
 
 export async function buildApp(config: AppConfig): Promise<FastifyInstance> {
   const logger = createLogger(config);
@@ -59,15 +63,17 @@ export async function buildApp(config: AppConfig): Promise<FastifyInstance> {
     });
     await app.register(swaggerUi, { routePrefix: '/docs' });
   }
-  const engine = new EventEngine(database.client, config, () =>
-    logger.error('Event worker or observer failure'),
-  );
-  const triggers = new TriggerEngine(database.client, config, (notice) => engine.bus.publish(notice));
   const games = new GameRepository(database.client);
+  const credentials = new GameCredentialRepository(database.client);
+  const commands = new CommandBus(database.client, games, config);
+  const engine = new EventEngine(database.client, config, () => logger.error('Event worker or observer failure'));
+  const triggers = new TriggerEngine(database.client, config, (notice) => engine.bus.publish(notice), new RoutedActionDispatcher(commands, new MockGameAdapter()));
   engine.setTrigger(triggers);
   app.decorate('events', engine);
   app.decorate('triggers', triggers);
   app.decorate('games', games);
+  app.decorate('gameCredentials', credentials);
+  app.decorate('commands', commands);
 
   registerRoutes(app, config, metrics, database.client, startedAt);
   app.addHook('onResponse', async (request, reply) => {
@@ -106,6 +112,9 @@ export async function buildApp(config: AppConfig): Promise<FastifyInstance> {
   });
   const io = createRealtimeServer(app.server, config, logger);
   app.decorate('io', io);
+  const gameGateway = new GameGateway(io, config, games, credentials, commands, logger);
+  commands.setTransport(gameGateway);
+  app.decorate('gameGateway', gameGateway);
   engine.bus.subscribe((signal) => {
     if (signal.type === 'normalized' || signal.type === 'gift.finalized') return;
     const notice = MonitorNotice.parse(signal);
@@ -127,6 +136,9 @@ declare module 'fastify' {
     events: EventEngine;
     triggers: TriggerEngine;
     games: GameRepository;
+    gameCredentials: GameCredentialRepository;
+    commands: CommandBus;
+    gameGateway: GameGateway;
     io: import('socket.io').Server;
   }
 }

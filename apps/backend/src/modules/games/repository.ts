@@ -67,6 +67,10 @@ export class GameRepository implements GameIntegrationCatalog {
     return this.getGame(id);
   }
   listCapabilities(gameId: string): GameCapability[] { return this.db.prepare('SELECT * FROM game_capabilities WHERE game_id=? ORDER BY action_type').all(gameId).map((row) => this.capability(row)); }
+  getCapability(gameId: string, actionType: ActionType): GameCapability | undefined {
+    const row = this.db.prepare('SELECT * FROM game_capabilities WHERE game_id=? AND action_type=?').get(gameId, actionType);
+    return row ? this.capability(row) : undefined;
+  }
   putCapability(gameId: string, input: unknown): GameCapability | undefined {
     if (!this.getGame(gameId)) return undefined; const capability = GameCapabilitySchema.parse(input); const stamp = now();
     this.db.prepare('INSERT INTO game_capabilities(game_id,action_type,parameter_schema,created_at,updated_at) VALUES(?,?,?,?,?) ON CONFLICT(game_id,action_type) DO UPDATE SET parameter_schema=excluded.parameter_schema,updated_at=excluded.updated_at').run(gameId, capability.actionType, json(capability.parameters), stamp, stamp);

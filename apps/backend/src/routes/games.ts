@@ -13,6 +13,9 @@ const capabilityParams = z.strictObject({ gameId: GameIdSchema, actionType: Acti
 const paging = z.strictObject({ limit: z.coerce.number().int().min(1).max(100).default(25), before: z.iso.datetime().optional() });
 const sessionsPaging = paging.extend({ gameId: GameIdSchema.optional(), state: GameSessionStateSchema.optional() });
 const capabilityBody = z.strictObject({ parameters: z.record(z.string().min(1).max(64), CapabilityParameterSchema) });
+const credentialParams = z.strictObject({ sessionId: z.uuid(), credentialId: z.uuid() });
+const credentialBody = z.strictObject({ expiresInSeconds: z.number().int().min(60).max(60 * 60 * 24 * 30), label: z.string().trim().max(128).default('') });
+const deliveryQuery = z.strictObject({ limit: z.coerce.number().int().min(1).max(100).default(25), status: z.enum(['pending', 'dispatched', 'accepted', 'completed', 'failed', 'expired']).optional() });
 const empty = z.strictObject({});
 const object = (properties: Record<string, unknown>) => ({ type: 'object', properties, required: Object.keys(properties) });
 const error = object({ error: object({ code: { type: 'string' }, message: { type: 'string' } }), requestId: { type: 'string' } });
@@ -88,4 +91,26 @@ export async function gameRoutes(app: FastifyInstance, config: AppConfig) {
   app.delete('/game-sessions/:sessionId/players/:playerId', { schema: { ...common, params: json(playerParams), response: { ...errors, 204: { type: 'null' } } } }, async (request, reply) => {
     const params = parse(playerParams, request.params); const player = app.games.leavePlayer(params.sessionId, params.playerId); if (!player) return problem(reply, request, 404, 'Joined player not found'); return reply.code(204).send();
   });
+  app.get('/game-sessions/:sessionId/credentials', { schema: { ...common, params: json(sessionParams), response: { ...errors, 200: { type: 'object', additionalProperties: true } } } }, async (request, reply) => {
+    const sessionId = parse(sessionParams, request.params).sessionId;
+    if (!app.games.getSession(sessionId)) return problem(reply, request, 404, 'Game session not found');
+    return { items: app.gameCredentials.list(sessionId) };
+  });
+  app.post('/game-sessions/:sessionId/credentials', { schema: { ...common, params: json(sessionParams), body: json(credentialBody), response: { ...errors, 201: { type: 'object', additionalProperties: true } } } }, async (request, reply) => {
+    const sessionId = parse(sessionParams, request.params).sessionId; const body = parse(credentialBody, request.body);
+    if (!app.games.getSession(sessionId)) return problem(reply, request, 404, 'Game session not found');
+    // The returned bearer is intentionally one-time: subsequent reads expose metadata only.
+    return reply.code(201).send(app.gameCredentials.issue(sessionId, body.expiresInSeconds, body.label));
+  });
+  app.post('/game-sessions/:sessionId/credentials/:credentialId/revoke', { schema: { ...common, params: json(credentialParams), response: { ...errors, 204: { type: 'null' } } } }, async (request, reply) => {
+    const params = parse(credentialParams, request.params);
+    if (!app.gameCredentials.revoke(params.sessionId, params.credentialId)) return problem(reply, request, 404, 'Active credential not found');
+    app.gameGateway.disconnectCredential(params.credentialId);
+    return reply.code(204).send();
+  });
+  app.get('/game-connections', { schema: { ...common, response: { ...errors, 200: { type: 'object', additionalProperties: true } } } }, async () => app.gameGateway.status());
+  app.get('/commands/deliveries', { schema: { ...common, querystring: json(deliveryQuery), response: { ...errors, 200: { type: 'object', additionalProperties: true } } } }, async (request) => {
+    const query = parse(deliveryQuery, request.query); return app.commands.deliveries(query.limit, query.status);
+  });
+  app.get('/commands/metrics', { schema: { ...common, response: { ...errors, 200: { type: 'object', additionalProperties: true } } } }, async () => app.commands.metrics(app.gameGateway.connectedCount));
 }

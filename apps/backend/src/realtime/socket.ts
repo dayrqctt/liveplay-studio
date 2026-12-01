@@ -12,7 +12,7 @@ import type { Logger } from 'pino';
 
 export function createRealtimeServer(httpServer: HttpServer, config: AppConfig, logger: Logger) {
   const io = new Server(httpServer, {
-    maxHttpBufferSize: 64 * 1024,
+    maxHttpBufferSize: Math.min(64 * 1024, config.GAME_MAX_BYTES),
     cors: { origin: config.CORS_ORIGINS, credentials: false },
   });
   io.use((socket, next) => {

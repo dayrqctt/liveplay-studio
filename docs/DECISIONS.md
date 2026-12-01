@@ -18,3 +18,6 @@
 | Declarative Game Management | Game metadata, configuration, and capabilities are persisted with strict bounded Zod contracts. Capability parameter declarations are primitive allowlists, not executable code or arbitrary JSON Schema. |
 | Isolated session ownership | A partial SQLite unique index permits at most one `active` or `recovering` session for a `(game_id, stream_id)` pair, preventing ambiguous future routing. Player identity is unique per session, not globally. |
 | Phase 5 boundary | The shared catalog can only locate an enabled active session whose game declares an action. It never sends a command, claims the outbox, authenticates a game client, or acknowledges execution. |
+| Single outbox command bus | `action_outbox` remains the only durable payload queue; `command_deliveries` stores only target, attempts and acknowledgement metadata. |
+| Scoped game credentials | Random 256-bit bearer credentials are SHA-256 hashed at rest, session-bound, expiring and revocable; games never receive the owner token. |
+| At-least-once execution acknowledgement | `accepted` records receipt, while `completed` is only recorded after the game handler reports success. Stable command IDs/idempotency keys survive retry and restart. |

@@ -20,6 +20,10 @@ const envSchema = z.object({
     .enum(['true', 'false'])
     .default('false')
     .transform((v) => v === 'true'),
+  GAME_COMMAND_TTL_MS: z.coerce.number().int().min(1000).max(3600000).default(30000),
+  GAME_ACK_TIMEOUT_MS: z.coerce.number().int().min(100).max(60000).default(3000),
+  GAME_MAX_CONNECTIONS: z.coerce.number().int().min(1).max(100).default(16),
+  GAME_MAX_BYTES: z.coerce.number().int().min(1024).max(65536).default(16384),
 });
 
 export type AppConfig = Omit<z.infer<typeof envSchema>, 'API_TOKEN' | 'CORS_ORIGINS'> & {

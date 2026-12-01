@@ -1,6 +1,6 @@
 # LivePlay Studio
 
-Personal-use modular monolith for turning future live interaction events into game actions. This repository implements **Phases 1–4**: a backend foundation, persistent Event Engine, durable Trigger Engine, and Game Management with Fastify, Socket.IO, SQLite/Drizzle, Zod, Pino, and versioned shared protocols. It does not connect to TikTok LIVE or run games.
+Personal-use modular monolith for turning future live interaction events into game actions. This repository implements **Phases 1–5**: a backend foundation, Event/Trigger engines, Game Management, durable command delivery, an authenticated game gateway, and a reusable TypeScript Game SDK. It does not connect to TikTok LIVE or deploy a production game.
 
 ## Quick start
 
@@ -30,6 +30,6 @@ Authenticated sources submit normalized gifts, likes, comments and stream activi
 
 Authenticated owners configure typed rules at `/api/v1/triggers`. Event processing atomically records rule consumption, cooldown/counter state, and versioned action commands in the transactional outbox. The included adapter is a deterministic mock only. See [Trigger Engine](docs/TRIGGER_ENGINE.md) and [Action Outbox](docs/ACTION_OUTBOX.md).
 
-## Game Management
+## Game Management and command delivery
 
-Authenticated owners register declarative game metadata/capabilities, manage isolated game sessions, and manage session players at `/api/v1/games` and `/api/v1/game-sessions`. This is persistent management only: there is no game client, command gateway, SDK, action delivery, or acknowledgement protocol yet. See [API](docs/API.md) and [Architecture](docs/ARCHITECTURE.md).
+Authenticated owners register declarative game metadata/capabilities, manage isolated game sessions and players, then issue scoped, revocable credentials for the private `/game` Socket.IO namespace. Trigger actions with an optional `gameId` route through the transactional outbox to the one active matching game session; legacy untargeted actions retain the mock adapter. See [API](docs/API.md), [Architecture](docs/ARCHITECTURE.md), and [Game SDK](docs/GAME_SDK.md).

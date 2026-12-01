@@ -10,4 +10,10 @@ Phase 4 adds a separate Game Management module and additive migration. `games` s
 
 `game_sessions` records a game/stream association and lifecycle: `created → active → stopped`, `active → recovering`, `stopped → recovering`, and `recovering → active|stopped`. SQLite enforces a partial unique index for `(game_id, stream_id)` in `active` or `recovering` state, preventing ambiguous future action routing. `game_session_players` isolates each player identity by session, preserving join/leave state. State changes and foreign keys are durable in the same local SQLite database; no Event Engine, Trigger Engine, outbox, Socket.IO protocol, or mock adapter behavior is changed.
 
-The shared protocol exposes a read-only `GameIntegrationCatalog` lookup for a future Phase 5 command bus. It can locate an enabled active session only when the game declares the requested action. It does not deliver an action or claim an outbox row.
+The shared protocol exposes a read-only `GameIntegrationCatalog` lookup used by the Phase 5 command bus. It locates an enabled active session only when the game declares the requested action.
+
+## Phase 5 Command Bus
+
+`action_outbox` remains the only durable command queue. Targeted trigger actions persist `target_game_id` and optional `target_player_id` in the same Event Engine transaction that records trigger consumption. The Command Bus deterministically selects the enabled active `(game, stream, capability)` session, validates the stored bounded capability contract and player membership, and records only delivery metadata in `command_deliveries`; it does not duplicate command payloads.
+
+The private `/game` namespace authenticates a hashed, session-scoped credential and checks game/protocol version before registering the connection. The bus emits a strict versioned envelope directly to the authorized session socket. `accepted` records receipt; only `completed` records execution success. Timeout/offline conditions return work to the existing outbox retry policy. Startup turns interrupted outbox claims back to pending; delivery metadata preserves command ID, idempotency key, expiry, attempts and terminal result across reopen. No external execution is exactly-once.

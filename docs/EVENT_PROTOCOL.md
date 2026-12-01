@@ -20,3 +20,5 @@ Example request to POST /api/v1/events/ingest:
 ```
 
 Socket.IO clients complete the existing token and client handshake, then emit events:subscribe with {"protocolVersion":"1.0.0"} and an optional acknowledgment callback. A valid subscription joins the monitor room until disconnect. Subscribe again after reconnect. Event names event.accepted, event.processed and event.failed carry protocolVersion, type and eventId. Event.rejected (wire spelling event.rejected) carries reason. queue.status carries depth. No replay cursor exists on the socket. Query event history after a disconnect.
+
+Game execution uses a distinct authenticated `/game` namespace and the command protocol in [GAME_SDK.md](GAME_SDK.md); owner bearer authentication is never accepted there.

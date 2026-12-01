@@ -5,19 +5,20 @@
   "type": "module",
   "workspaces": [
     "apps/backend",
-    "packages/shared-protocol"
+    "packages/shared-protocol",
+    "packages/game-sdk"
   ],
   "scripts": {
     "dev": "npm run build -w @liveplay/shared-protocol && node --watch --env-file-if-exists=.env --import tsx apps/backend/src/server.ts",
-    "build": "npm run build -w @liveplay/shared-protocol && npm run build -w @liveplay/backend",
+    "build": "npm run build -w @liveplay/shared-protocol && npm run build -w @liveplay/game-sdk && npm run build -w @liveplay/backend",
     "start": "node --env-file-if-exists=.env apps/backend/dist/server.js",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "typecheck": "npm run build -w @liveplay/shared-protocol && npm run typecheck -w @liveplay/backend",
+    "typecheck": "npm run build -w @liveplay/shared-protocol && npm run build -w @liveplay/game-sdk && npm run typecheck -w @liveplay/backend",
     "test": "vitest run",
     "test:watch": "vitest",
     "db:migrate": "node --env-file-if-exists=.env --import tsx apps/backend/src/database/migrate-cli.ts",
-    "pretest": "npm run build -w @liveplay/shared-protocol"
+    "pretest": "npm run build -w @liveplay/shared-protocol && npm run build -w @liveplay/game-sdk"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.1",

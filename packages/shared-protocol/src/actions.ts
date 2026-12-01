@@ -28,12 +28,20 @@ export const ActionCommandSchema = z
     streamId: id,
     actionType: ActionType,
     parameters,
+    gameId: z.string().regex(/^[a-z][a-z0-9_-]{0,63}$/).optional(),
+    playerId: id.optional(),
     createdAt: z.iso.datetime(),
   })
   .strict();
 
 export const ActionDefinitionSchema = z
-  .object({ actionType: ActionType, parameters })
+  .object({
+    actionType: ActionType,
+    parameters,
+    /** Optional to retain Phase 3 mock-adapter compatibility. */
+    gameId: z.string().regex(/^[a-z][a-z0-9_-]{0,63}$/).optional(),
+    playerId: id.optional(),
+  })
   .strict()
   .superRefine((value, ctx) => {
     const p = value.parameters as Record<string, unknown>;

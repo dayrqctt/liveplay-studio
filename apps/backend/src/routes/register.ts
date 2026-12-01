@@ -130,6 +130,7 @@ export function registerRoutes(
     async () => ({
       ...metrics.snapshot(app.io.engine.clientsCount, startedAt),
       events: app.events.stats(),
+      commands: app.commands.metrics(app.gameGateway.connectedCount),
     }),
   );
 }

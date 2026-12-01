@@ -63,4 +63,18 @@ All endpoints below require the owner bearer token. They accept strict, bounded 
 | GET/POST `/api/v1/game-sessions/:sessionId/players` | Lists players or joins a player to an `active`/`recovering` session. |
 | DELETE `/api/v1/game-sessions/:sessionId/players/:playerId` | Marks a joined player as left (204). |
 
-There can be only one `active` or `recovering` session for one `(gameId, streamId)`. A player ID is unique within a session but can exist in other sessions. The management API does not bind an action, open a game connection, or deliver commands; those functions are deferred to Phase 5.
+There can be only one `active` or `recovering` session for one `(gameId, streamId)`. A player ID is unique within a session but can exist in other sessions.
+
+## Command Bus and game gateway
+
+All HTTP endpoints below require owner bearer authentication. A targeted trigger action sets optional `gameId` and `playerId` alongside its existing `actionType` and `parameters`; its payload must satisfy the registered capability for the active `(gameId, streamId)` session.
+
+| Method and path | Result |
+| --- | --- |
+| GET/POST `/api/v1/game-sessions/:sessionId/credentials` | Lists redacted credential metadata or issues one scoped bearer (201). The plaintext bearer is returned only by POST. |
+| POST `/api/v1/game-sessions/:sessionId/credentials/:credentialId/revoke` | Revokes an active credential (204). |
+| GET `/api/v1/game-connections` | Current authorized game connections, without secrets. |
+| GET `/api/v1/commands/deliveries` | Durable delivery history; filters `limit`, `status`. |
+| GET `/api/v1/commands/metrics` | Connected clients, pending, acknowledgements, failures, retries, expiry, reconnects and average latency. |
+
+Games use Socket.IO namespace `/game` on the existing loopback server, with `auth.credential` and `auth.handshake` (`protocolVersion`, `gameId`, `sessionId`, `gameVersion`, client identification). They receive `game:command`, emit `game:command-ack` (`accepted`, `completed`, or `failed`), and may emit `game:heartbeat`. `completed` is the execution acknowledgement; `accepted` is not delivery success. Duplicate command IDs and acknowledgements are safe. See [GAME_SDK.md](GAME_SDK.md).

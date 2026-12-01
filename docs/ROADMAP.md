@@ -4,11 +4,11 @@
 - **Phase 2 — Event Engine (implemented):** event normalization, bounded queue, deduplication, event persistence, and gift streak handling.
 - **Phase 3 — Trigger Engine (implemented):** persisted rules, declarative conditions, cooldowns/counters, typed actions, transactional outbox, mock dispatch, APIs, and monitoring.
 - **Phase 4 — Game Management (implemented):** persistent game registry, bounded capabilities, game sessions, players, lifecycle validation, and management APIs.
-- **Phase 5 — Command Bus and Game SDK:** routing, acknowledgments, retries, reconnects, and integration SDK.
-- **Phase 6 — Event Simulator:** simulated gifts/likes/comments/follows/shares, replay, and load testing.
+- **Phase 5 — Command Bus and Game SDK (implemented):** routing, acknowledgments, retries, reconnects, and integration SDK.
+- **Phase 6 — Event Simulator:** simulated gifts/likes/comments/follows/shares, replay, and load testing. Requires owner approval.
 - **Phase 7 — TikTok LIVE Integration:** connector adapter, lifecycle/reconnect/error handling, normalization, compliance, and connector limitations.
 - **Phase 8 — Production Deployment:** systemd, secure remote connectivity, Nginx only with approval, backup/recovery, audit, and tuning.
 - **Phase 9 — Frontend and Control Dashboard.**
 - **Phase 10 — Interactive Game Development.**
 
-Phase 4 is complete. Phase 5 requires owner approval.
+Phase 5 is complete. Phase 6 requires owner approval.

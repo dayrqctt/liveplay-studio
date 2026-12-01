@@ -11,3 +11,15 @@ Measured on the project VPS on 2026-12-01, aarch64, 2 vCPU, Node v26.13.1. Comma
 Measured latency starts at server receipt and ends at processing commit, including the wait in the queue. Depth includes in-flight work. CPU is process user plus system time divided by elapsed wall time. RSS is sampled at submission boundaries in the shared benchmark process, which includes the load generator. Memory in later stages includes V8 allocations retained from earlier stages. All queues drained. The script stops above 256 MiB RSS, queue depth 256, or 80% of one core in a sampled one-second window.
 
 These measurements describe short paced bursts using a local file, simple rule, mock adapter and small history. They exclude network transport, real game adapters, latency under backlog, gift-heavy throughput and long-term retention cost. Real loopback HTTP and Socket.IO were exercised separately in the integration suite.
+
+## Phase 5 command path benchmark
+
+Measured on the same VPS on 2026-12-01 with `npm run build && node scripts/command-load.mjs`. Every accepted synthetic like matched a targeted `add_score` action and traversed Event Engine → trigger → SQLite outbox → Command Bus → loopback Socket.IO `/game` → SDK handler → completed acknowledgement. Each stage lasts three seconds and uses its own temporary WAL database. Delivery latency is dispatch-to-`accepted`; acknowledgement latency is dispatch-to-`completed`.
+
+| Offered/s | Actual events/s | Executed | Delivery avg (ms) | Ack avg (ms) | Pending/retries/failures | RSS (MiB) | CPU (% one core) |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 10 | 10.22 | 30/30 | 5.43 | 8.03 | 0 / 0 / 0 | 186.8 | 11.6 |
+| 50 | 46.01 | 150/150 | 10.37 | 12.63 | 0 / 0 / 0 | 204.1 | 32.7 |
+| 100 | 46.52 | 300/300 | 10.99 | 13.25 | 0 / 0 / 0 | 193.4 | 26.9 |
+
+The command benchmark intentionally uses sequential authenticated Fastify injection, so it is a bounded integration measurement rather than a maximum network-throughput claim. The 100/s offered rate was generator-limited. No retry, terminal failure, or queue backlog occurred in these runs.
